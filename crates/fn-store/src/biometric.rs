@@ -58,17 +58,17 @@ pub fn apply_sqlcipher_key(conn: &rusqlite::Connection, key_hex: &str) -> rusqli
 /// macOS Touch ID / passcode prompt via `LocalAuthentication` (`LAContext`).
 #[cfg(target_os = "macos")]
 pub fn prompt_user_auth(reason: &str) -> Result<bool, String> {
-    use std::ffi::{c_char, c_void, CString};
+    use std::ffi::{CString, c_char, c_void};
     use std::sync::{Arc, Condvar, Mutex};
 
     type Id = *mut c_void;
     type Sel = *mut c_void;
 
     #[link(name = "LocalAuthentication", kind = "framework")]
-    extern "C" {}
+    unsafe extern "C" {}
 
     #[link(name = "objc", kind = "dylib")]
-    extern "C" {
+    unsafe extern "C" {
         fn objc_getClass(name: *const c_char) -> Id;
         fn sel_registerName(name: *const c_char) -> Sel;
         fn objc_msgSend();
@@ -84,8 +84,7 @@ pub fn prompt_user_auth(reason: &str) -> Result<bool, String> {
         }
         let alloc_sel = sel_registerName(b"alloc\0".as_ptr() as *const c_char);
         let init_sel = sel_registerName(b"init\0".as_ptr() as *const c_char);
-        let can_sel =
-            sel_registerName(b"canEvaluatePolicy:error:\0".as_ptr() as *const c_char);
+        let can_sel = sel_registerName(b"canEvaluatePolicy:error:\0".as_ptr() as *const c_char);
 
         let msg0: extern "C" fn(Id, Sel) -> Id = std::mem::transmute(objc_msgSend as *const ());
         let msg_can: extern "C" fn(Id, Sel, isize, *mut Id) -> bool =
@@ -97,7 +96,12 @@ pub fn prompt_user_auth(reason: &str) -> Result<bool, String> {
         }
         let mut err: Id = std::ptr::null_mut();
         let can = msg_can(ctx, can_sel, LA_POLICY_DEVICE_OWNER_AUTH, &mut err);
-        let _ = (reason, CString::new(reason), Arc::<Mutex<bool>>::default(), Condvar::new());
+        let _ = (
+            reason,
+            CString::new(reason),
+            Arc::<Mutex<bool>>::default(),
+            Condvar::new(),
+        );
         if !can {
             return Err("device owner authentication unavailable".into());
         }
@@ -122,7 +126,7 @@ pub fn prompt_user_auth(reason: &str) -> Result<bool, String> {
     }
 
     #[link(name = "credui")]
-    extern "system" {
+    unsafe extern "system" {
         fn CredUIPromptForWindowsCredentialsW(
             pUiInfo: *const CREDUI_INFOW,
             dwAuthError: u32,
@@ -172,5 +176,107 @@ pub fn prompt_user_auth(reason: &str) -> Result<bool, String> {
 
 #[cfg(not(any(target_os = "macos", target_os = "windows")))]
 pub fn prompt_user_auth(_reason: &str) -> Result<bool, String> {
-    Err("native biometric unlock is only available on macOS (Touch ID) and Windows (Windows Hello)".into())
+    Err(
+        "native biometric unlock is only available on macOS (Touch ID) and Windows (Windows Hello)"
+            .into(),
+    )
+}
+
+/// Stores a secret in the Windows Credential Manager (per-user, DPAPI-backed
+/// `CRED_TYPE_GENERIC` entry under `Windows Credentials`). Uses
+/// `CRED_PERSIST_LOCAL_MACHINE`, so the secret survives sign-out but never
+/// leaves this PC. `secret` is converted to UTF-16 and scrubbed afterwards.
+#[cfg(target_os = "windows")]
+pub fn credential_store(target: &str, secret: &str) -> Result<(), String> {
+    use windows::Win32::Security::Credentials::{
+        CRED_PERSIST_LOCAL_MACHINE, CRED_TYPE_GENERIC, CREDENTIALW, CredWriteW,
+    };
+    use windows::core::PWSTR;
+
+    let mut target_w: Vec<u16> = target.encode_utf16().chain(std::iter::once(0)).collect();
+    let mut user_w: Vec<u16> = "FolderNote"
+        .encode_utf16()
+        .chain(std::iter::once(0))
+        .collect();
+    let mut blob: Vec<u16> = secret.encode_utf16().collect();
+    if blob.len() > 2560 {
+        return Err("sync passphrase is too long for Windows Credential Manager".into());
+    }
+    let mut cred = CREDENTIALW {
+        Type: CRED_TYPE_GENERIC,
+        TargetName: PWSTR(target_w.as_mut_ptr()),
+        UserName: PWSTR(user_w.as_mut_ptr()),
+        CredentialBlobSize: (blob.len() * 2) as u32,
+        CredentialBlob: blob.as_mut_ptr().cast::<u8>(),
+        Persist: CRED_PERSIST_LOCAL_MACHINE,
+        ..Default::default()
+    };
+    let result =
+        unsafe { CredWriteW(&cred, 0).map_err(|e| format!("CredWriteW failed: {}", e.message())) };
+    // Scrub plaintext copies before releasing buffers.
+    {
+        use zeroize::Zeroize;
+        for unit in blob.iter_mut() {
+            unit.zeroize();
+        }
+        blob.clear();
+    }
+    result
+}
+
+/// Reads a secret from Windows Credential Manager. Returns `Ok(None)` when no
+/// credential exists for `target`.
+#[cfg(target_os = "windows")]
+pub fn credential_load(target: &str) -> Result<Option<String>, String> {
+    use windows::Win32::Security::Credentials::{
+        CRED_TYPE_GENERIC, CREDENTIALW, CredFree, CredReadW,
+    };
+    use windows::core::PCWSTR;
+
+    let target_w: Vec<u16> = target.encode_utf16().chain(std::iter::once(0)).collect();
+    let mut raw: *mut CREDENTIALW = std::ptr::null_mut();
+    let read = unsafe { CredReadW(PCWSTR(target_w.as_ptr()), CRED_TYPE_GENERIC, None, &mut raw) };
+    if let Err(e) = read {
+        // ERROR_NOT_FOUND = 1168
+        if e.code().0 as u32 & 0xFFFF == 1168 {
+            return Ok(None);
+        }
+        return Err(format!("CredReadW failed: {}", e.message()));
+    }
+    let mut result = Ok(None);
+    if !raw.is_null() {
+        unsafe {
+            let cred = &*raw;
+            if !cred.CredentialBlob.is_null() && cred.CredentialBlobSize > 0 {
+                let mut bytes = std::slice::from_raw_parts(
+                    cred.CredentialBlob,
+                    cred.CredentialBlobSize as usize,
+                )
+                .to_vec();
+                let units: Vec<u16> = bytes
+                    .chunks_exact(2)
+                    .map(|c| u16::from_le_bytes([c[0], c[1]]))
+                    .collect();
+                let secret = String::from_utf16_lossy(&units);
+                use zeroize::Zeroize;
+                bytes.zeroize();
+                result = Ok(Some(secret));
+            }
+            CredFree(raw.cast());
+        }
+    }
+    result
+}
+
+/// Removes a stored secret from Windows Credential Manager.
+#[cfg(target_os = "windows")]
+pub fn credential_delete(target: &str) -> Result<(), String> {
+    use windows::Win32::Security::Credentials::{CRED_TYPE_GENERIC, CredDeleteW};
+    use windows::core::PCWSTR;
+    let target_w: Vec<u16> = target.encode_utf16().chain(std::iter::once(0)).collect();
+    match unsafe { CredDeleteW(PCWSTR(target_w.as_ptr()), CRED_TYPE_GENERIC, None) } {
+        Ok(()) => Ok(()),
+        Err(e) if (e.code().0 as u32 & 0xFFFF) == 1168 => Ok(()),
+        Err(e) => Err(format!("CredDeleteW failed: {}", e.message())),
+    }
 }

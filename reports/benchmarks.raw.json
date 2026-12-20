@@ -1,0 +1,12 @@
+{
+  "machine": "Intel(R) Core(TM) i9-9980HK CPU @ 2.40GHz",
+  "os": "macOS 14.8.7 x86_64",
+  "rustc": "1.100.1",
+  "baseline_commit": "88a889d",
+  "runs": {
+    "store_1_0": {"bench":"fn-store","notes":2000,"insert_ms":2373.83,"search_300_ms":1426.37,"lookup_500_ms":30.29,"update_500_ms":626.27},
+    "store_1_1": {"bench":"fn-store","notes":2000,"insert_ms":1643.91,"search_300_ms":3488.71,"lookup_500_ms":11.35,"update_500_ms":669.99},
+    "sync_1_0": {"bench":"fn-sync","payload_bytes":16384,"iterations":12,"encrypt_ms":330.23,"decrypt_ms":324.61},
+    "sync_1_1": {"bench":"fn-sync","payload_bytes":16384,"iterations":12,"encrypt_ms":478.65,"decrypt_ms":464.90}
+  }
+}

@@ -2,12 +2,21 @@
 name = "fn-sync"
 version.workspace = true
 edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+description = "FolderNote end-to-end encrypted synchronisation files"
+
+[lints]
+workspace = true
 
 [dependencies]
 argon2.workspace = true
 chacha20poly1305.workspace = true
 fn-core.workspace = true
-rand.workspace = true
+getrandom.workspace = true
 serde.workspace = true
 serde_json.workspace = true
 thiserror.workspace = true
+zeroize.workspace = true
+tempfile.workspace = true

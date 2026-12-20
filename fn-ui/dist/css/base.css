@@ -1,0 +1,14 @@
+/* FolderNote UI — base layer. */
+@layer base {
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif;overflow:hidden;transition:background 220ms var(--ease-native),color 220ms var(--ease-native)}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none;position:relative;overflow:hidden;-webkit-tap-highlight-color:transparent}
+button .shine{position:absolute;inset:0;pointer-events:none;border-radius:inherit;opacity:0;background:radial-gradient(circle at var(--px,50%) var(--py,50%),#ffffff38,transparent 65%);transition:opacity 160ms var(--ease-native)}
+button.pressed .shine{opacity:1}
+:focus-visible{outline:2px solid var(--warm);outline-offset:2px}
+.skip-link{position:fixed;left:12px;top:-80px;z-index:300;background:#1d1b19;color:#fff;padding:10px 16px;border-radius:10px;font-size:13px;font-weight:600;text-decoration:none;transition:top .15s;box-shadow:0 8px 24px #0004}
+.skip-link:focus{top:12px}
+@media(prefers-reduced-motion:reduce){*{animation-duration:1ms!important;transition-duration:1ms!important}}
+}

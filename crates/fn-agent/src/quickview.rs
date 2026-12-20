@@ -27,10 +27,7 @@ const MAX_PREVIEW_LINES: usize = 120;
 const MAX_ZIP_LISTED: usize = 70;
 
 fn code_language(ext: &str, name_lower: &str) -> Option<&'static str> {
-    if matches!(
-        name_lower,
-        "makefile" | "gnumakefile"
-    ) {
+    if matches!(name_lower, "makefile" | "gnumakefile") {
         return Some("Makefile");
     }
     if name_lower == "dockerfile" || name_lower.starts_with("dockerfile.") {
@@ -42,7 +39,10 @@ fn code_language(ext: &str, name_lower: &str) -> Option<&'static str> {
     if name_lower == ".env" || name_lower.starts_with(".env.") {
         return Some("Env");
     }
-    if matches!(name_lower, ".gitignore" | ".gitattributes" | ".editorconfig" | ".prettierrc" | ".eslintrc") {
+    if matches!(
+        name_lower,
+        ".gitignore" | ".gitattributes" | ".editorconfig" | ".prettierrc" | ".eslintrc"
+    ) {
         return Some("Config");
     }
     match ext {
@@ -172,8 +172,7 @@ fn mask_env_secrets(text: &str) -> String {
 }
 
 fn starts_with_ignore_ascii_case(haystack: &[u8], needle: &[u8]) -> bool {
-    haystack.len() >= needle.len()
-        && haystack[..needle.len()].eq_ignore_ascii_case(needle)
+    haystack.len() >= needle.len() && haystack[..needle.len()].eq_ignore_ascii_case(needle)
 }
 
 fn find_bytes_ignore_ascii_case(haystack: &[u8], needle: &[u8]) -> Option<usize> {
@@ -335,7 +334,8 @@ pub fn build_file_peek(path: &Path) -> Option<PeekCardPayload> {
     // 2. PDF (native PDFKit page 1 thumbnail + page count + text snippet)
     if ext == "pdf" {
         #[cfg(target_os = "macos")]
-        let (page_count, snippet) = fn_hover::macos::pdf_preview_info(path).unwrap_or((0, String::new()));
+        let (page_count, snippet) =
+            fn_hover::macos::pdf_preview_info(path).unwrap_or((0, String::new()));
         #[cfg(not(target_os = "macos"))]
         let (page_count, snippet) = (0usize, String::new());
         let status = if page_count > 0 {
@@ -495,7 +495,11 @@ pub fn build_file_peek(path: &Path) -> Option<PeekCardPayload> {
             body_preview: None,
             folder_path: Some(path_str),
             tags: Vec::new(),
-            status: Some(if ext.is_empty() { "TEXT".into() } else { ext.to_ascii_uppercase() }),
+            status: Some(if ext.is_empty() {
+                "TEXT".into()
+            } else {
+                ext.to_ascii_uppercase()
+            }),
             accent_color: None,
             task_progress: None,
             stats_line: Some(format!("{lines} lines · {size_str}")),
@@ -540,13 +544,23 @@ mod tests {
     #[test]
     fn strip_html_tags_handles_multibyte_utf8_in_script_and_style() {
         let html = "<!doctype html><html><head><title>Atlas — Test · 04</title><style>/* — · → */body{color:#fff}</style><script>const s='…✦▮—';</script></head><body><!-- — --><h1>Hello World</h1></body></html>";
-        assert_eq!(extract_html_title(html).as_deref(), Some("Atlas — Test · 04"));
+        assert_eq!(
+            extract_html_title(html).as_deref(),
+            Some("Atlas — Test · 04")
+        );
         assert_eq!(strip_html_tags(html), "Atlas — Test · 04 Hello World");
     }
 
     #[test]
     fn code_files_do_not_auto_preview_source() {
-        for name in ["app.js", "App.jsx", "index.ts", "View.tsx", "main.rs", "script.py"] {
+        for name in [
+            "app.js",
+            "App.jsx",
+            "index.ts",
+            "View.tsx",
+            "main.rs",
+            "script.py",
+        ] {
             let p = std::env::temp_dir().join(format!("foldernote_no_code_{name}"));
             std::fs::write(&p, "const x = 1;\n").unwrap();
             assert!(

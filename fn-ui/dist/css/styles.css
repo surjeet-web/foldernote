@@ -1,0 +1,13 @@
+/* FolderNote UI stylesheet entry point.
+ * Cascade layers keep specificity predictable: tokens < base < layout <
+ * components < views < enhancements. Every file is plain CSS (no preprocessor,
+ * no build step) and works offline from the bundled assets.
+ */
+@layer tokens, base, layout, components, views, enhancements;
+
+@import url('./tokens.css') layer(tokens);
+@import url('./base.css') layer(base);
+@import url('./layout.css') layer(layout);
+@import url('./components.css') layer(components);
+@import url('./views.css') layer(views);
+@import url('./enhancements.css') layer(enhancements);

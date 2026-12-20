@@ -9,7 +9,7 @@
 //!   fnote draft-assist ~/Projects/acme
 
 use clap::{Parser, Subcommand};
-use fn_ipc::{read_frame, write_frame, Request, Response};
+use fn_ipc::{Request, Response};
 use std::path::PathBuf;
 
 #[derive(Parser)]
@@ -80,17 +80,12 @@ enum Commands {
     LicenseStatus,
 }
 
-#[cfg(unix)]
 fn send_request(socket_path: &str, req: &Request) -> Result<Response, Box<dyn std::error::Error>> {
-    use std::os::unix::net::UnixStream;
-    let mut stream = UnixStream::connect(socket_path)?;
-    write_frame(&mut stream, req)?;
-    Ok(read_frame(&mut stream)?)
-}
-
-#[cfg(windows)]
-fn send_request(socket_path: &str, req: &Request) -> Result<Response, Box<dyn std::error::Error>> {
-    Ok(fn_ipc::send_request(socket_path, req, std::time::Duration::from_secs(5))?)
+    Ok(fn_ipc::send_request(
+        socket_path,
+        req,
+        std::time::Duration::from_secs(30),
+    )?)
 }
 
 fn main() {

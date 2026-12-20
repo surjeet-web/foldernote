@@ -16,7 +16,10 @@ pub struct DraftAssistResult {
     pub model_used: String,
 }
 
-pub fn draft_summary_from_names(folder_path: &Path, extra_exclusions: &[String]) -> DraftAssistResult {
+pub fn draft_summary_from_names(
+    folder_path: &Path,
+    extra_exclusions: &[String],
+) -> DraftAssistResult {
     let mut count = 0usize;
     let mut exts: HashMap<String, usize> = HashMap::new();
     let mut sample_names = Vec::new();
@@ -61,7 +64,10 @@ pub fn draft_summary_from_names(folder_path: &Path, extra_exclusions: &[String])
     let raw_summary = if count == 0 {
         format!("{folder_name} (empty folder)")
     } else if types.is_empty() {
-        format!("{folder_name}: {count} items (e.g. {})", sample_names.join(", "))
+        format!(
+            "{folder_name}: {count} items (e.g. {})",
+            sample_names.join(", ")
+        )
     } else {
         format!("{folder_name}: {count} items — mainly {types}")
     };

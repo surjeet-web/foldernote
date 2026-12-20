@@ -45,7 +45,7 @@ const K_AX_ERROR_SUCCESS: i32 = 0;
 const K_CF_STRING_ENCODING_UTF8: u32 = 0x0800_0100;
 
 #[link(name = "ApplicationServices", kind = "framework")]
-extern "C" {
+unsafe extern "C" {
     fn AXIsProcessTrusted() -> bool;
     fn AXUIElementCreateSystemWide() -> AXUIElementRef;
     fn AXUIElementCopyElementAtPosition(
@@ -64,7 +64,7 @@ extern "C" {
 }
 
 #[link(name = "CoreGraphics", kind = "framework")]
-extern "C" {
+unsafe extern "C" {
     fn CGEventCreate(source: CFTypeRef) -> CGEventRef;
     fn CGEventGetLocation(event: CGEventRef) -> CGPoint;
     fn CGMainDisplayID() -> u32;
@@ -92,13 +92,13 @@ extern "C" {
 }
 
 #[link(name = "AppKit", kind = "framework")]
-extern "C" {
+unsafe extern "C" {
     #[allow(dead_code)]
     fn NSApplicationLoad() -> bool;
 }
 
 #[link(name = "CoreFoundation", kind = "framework")]
-extern "C" {
+unsafe extern "C" {
     fn CFRelease(cf: CFTypeRef);
     fn CFGetTypeID(cf: CFTypeRef) -> usize;
     fn CFStringGetTypeID() -> usize;
@@ -132,7 +132,7 @@ extern "C" {
 }
 
 #[link(name = "objc", kind = "dylib")]
-extern "C" {
+unsafe extern "C" {
     fn objc_getClass(name: *const c_char) -> Id;
     fn sel_registerName(name: *const c_char) -> Sel;
     fn objc_msgSend();
@@ -144,10 +144,10 @@ extern "C" {
 }
 
 #[link(name = "QuartzCore", kind = "framework")]
-extern "C" {}
+unsafe extern "C" {}
 
 #[link(name = "PDFKit", kind = "framework")]
-extern "C" {}
+unsafe extern "C" {}
 
 /// Extracts `(page_count, page_1_text_snippet)` from a PDF using native PDFKit.
 /// Returns `None` if the file cannot be opened as a PDF.
@@ -216,7 +216,10 @@ unsafe fn load_pdf_thumbnail(path: &str, max_w: f64, max_h: f64) -> Id {
                         let thumb = f_thumb(
                             page0,
                             objc_sel("thumbnailOfSize:forBox:"),
-                            CGSize { width: max_w * 2.0, height: max_h * 2.0 },
+                            CGSize {
+                                width: max_w * 2.0,
+                                height: max_h * 2.0,
+                            },
                             1,
                         );
                         if !thumb.is_null() {
@@ -228,7 +231,11 @@ unsafe fn load_pdf_thumbnail(path: &str, max_w: f64, max_h: f64) -> Id {
         }
     }
     // Fallback: NSImage renders page 1 natively on macOS.
-    let img = msg_id1(msg_id0(objc_cls("NSImage"), "alloc"), "initWithContentsOfFile:", nsstring(path));
+    let img = msg_id1(
+        msg_id0(objc_cls("NSImage"), "alloc"),
+        "initWithContentsOfFile:",
+        nsstring(path),
+    );
     if !img.is_null() {
         let _ = msg_id0(img, "autorelease");
     }
@@ -302,11 +309,7 @@ fn url_string_to_path(url_str: &str) -> Option<PathBuf> {
         return None;
     }
     let pb = PathBuf::from(&candidate);
-    if pb.exists() {
-        Some(pb)
-    } else {
-        None
-    }
+    if pb.exists() { Some(pb) } else { None }
 }
 
 fn url_string_to_dir(url_str: &str) -> Option<PathBuf> {
@@ -711,7 +714,12 @@ unsafe fn ax_item_name(el: AXUIElementRef) -> Option<String> {
                 && !trimmed.contains('/')
                 && !matches!(
                     trimmed.to_ascii_lowercase().as_str(),
-                    "desktop" | "finder" | "icon view" | "list view" | "column view" | "gallery view"
+                    "desktop"
+                        | "finder"
+                        | "icon view"
+                        | "list view"
+                        | "column view"
+                        | "gallery view"
                 )
             {
                 return Some(trimmed.to_string());
@@ -799,7 +807,8 @@ pub fn is_finder_element_at(point: ScreenPoint) -> bool {
 unsafe fn nsstring(s: &str) -> Id {
     let cls = objc_getClass(b"NSString\0".as_ptr() as *const c_char);
     let sel = sel_registerName(b"stringWithUTF8String:\0".as_ptr() as *const c_char);
-    let msg: extern "C" fn(Id, Sel, *const c_char) -> Id = std::mem::transmute(objc_msgSend as *const ());
+    let msg: extern "C" fn(Id, Sel, *const c_char) -> Id =
+        std::mem::transmute(objc_msgSend as *const ());
     let c = CString::new(s).unwrap_or_default();
     msg(cls, sel, c.as_ptr())
 }
@@ -865,7 +874,8 @@ impl HoverResolver for MacHoverResolver {
                 return None;
             }
             let mut hit: AXUIElementRef = ptr::null();
-            let err = AXUIElementCopyElementAtPosition(sys, point.x as f32, point.y as f32, &mut hit);
+            let err =
+                AXUIElementCopyElementAtPosition(sys, point.x as f32, point.y as f32, &mut hit);
             CFRelease(sys);
             if err != K_AX_ERROR_SUCCESS || hit.is_null() {
                 return None;
@@ -1112,7 +1122,11 @@ unsafe fn nscolor(r: f64, g: f64, b: f64, a: f64) -> Id {
 
 unsafe fn nscolor_cg(r: f64, g: f64, b: f64, a: f64) -> Id {
     let c = nscolor(r, g, b, a);
-    if c.is_null() { ptr::null_mut() } else { msg_id0(c, "CGColor") }
+    if c.is_null() {
+        ptr::null_mut()
+    } else {
+        msg_id0(c, "CGColor")
+    }
 }
 
 /// Auto-detects whether macOS is currently in Dark Mode.
@@ -1213,13 +1227,13 @@ impl ThemePalette {
                 .unwrap_or((0.941, 0.624, 0.380, 1.0));
             Self {
                 is_dark: true,
-                bg: (0.094, 0.102, 0.090, 0.97),      // #181A17
-                surface: (0.133, 0.145, 0.125, 1.0),  // #222520
-                border: (0.235, 0.251, 0.220, 1.0),   // #3C4038
-                divider: (0.188, 0.200, 0.176, 1.0),  // #30332D
-                title: (0.957, 0.945, 0.914, 1.0),    // #F4F1E9
-                body: (0.835, 0.839, 0.808, 1.0),     // #D5D6CE
-                muted: (0.616, 0.624, 0.584, 1.0),    // #9D9F95
+                bg: (0.094, 0.102, 0.090, 0.97),     // #181A17
+                surface: (0.133, 0.145, 0.125, 1.0), // #222520
+                border: (0.235, 0.251, 0.220, 1.0),  // #3C4038
+                divider: (0.188, 0.200, 0.176, 1.0), // #30332D
+                title: (0.957, 0.945, 0.914, 1.0),   // #F4F1E9
+                body: (0.835, 0.839, 0.808, 1.0),    // #D5D6CE
+                muted: (0.616, 0.624, 0.584, 1.0),   // #9D9F95
                 accent_text: at,
             }
         } else {
@@ -1228,13 +1242,13 @@ impl ThemePalette {
                 .unwrap_or((0.765, 0.310, 0.067, 1.0));
             Self {
                 is_dark: false,
-                bg: (1.0, 1.0, 1.0, 0.99),              // #FFFFFF
-                surface: (0.980, 0.982, 0.985, 1.0),    // #FAFAFB
-                border: (0.816, 0.824, 0.843, 1.0),     // #D0D2D7
-                divider: (0.910, 0.914, 0.925, 1.0),    // #E8E9EC
-                title: (0.090, 0.094, 0.106, 1.0),      // #17181B
-                body: (0.208, 0.216, 0.235, 1.0),       // #35373C
-                muted: (0.435, 0.447, 0.478, 1.0),      // #6F727A
+                bg: (1.0, 1.0, 1.0, 0.99),           // #FFFFFF
+                surface: (0.980, 0.982, 0.985, 1.0), // #FAFAFB
+                border: (0.816, 0.824, 0.843, 1.0),  // #D0D2D7
+                divider: (0.910, 0.914, 0.925, 1.0), // #E8E9EC
+                title: (0.090, 0.094, 0.106, 1.0),   // #17181B
+                body: (0.208, 0.216, 0.235, 1.0),    // #35373C
+                muted: (0.435, 0.447, 0.478, 1.0),   // #6F727A
                 accent_text: at,
             }
         }
@@ -1332,7 +1346,13 @@ unsafe fn apply_panel_appearance(panel: Id, is_dark: bool) {
     }
 }
 
-unsafe fn quartz_to_appkit_rect(anchor: ScreenPoint, width: f64, height: f64, dx: f64, dy: f64) -> (f64, f64, CGRect) {
+unsafe fn quartz_to_appkit_rect(
+    anchor: ScreenPoint,
+    width: f64,
+    height: f64,
+    dx: f64,
+    dy: f64,
+) -> (f64, f64, CGRect) {
     let main_bounds = CGDisplayBounds(CGMainDisplayID());
     let main_h = if main_bounds.size.height > 0.0 {
         main_bounds.size.height
@@ -1418,7 +1438,10 @@ impl Default for PanelHandles {
             hide_at: None,
             quartz_rect: CGRect {
                 origin: CGPoint { x: 0.0, y: 0.0 },
-                size: CGSize { width: 0.0, height: 0.0 },
+                size: CGSize {
+                    width: 0.0,
+                    height: 0.0,
+                },
             },
         }
     }
@@ -1478,23 +1501,27 @@ unsafe fn build_speech_bubble_path(
 }
 
 /// Appends a styled segment into an `NSMutableAttributedString`.
-unsafe fn append_attr_text(
-    mas: Id,
-    text: &str,
-    font: Id,
-    color: Id,
-    para_style: Id,
-) {
+unsafe fn append_attr_text(mas: Id, text: &str, font: Id, color: Id, para_style: Id) {
     if text.is_empty() {
         return;
     }
     let dict = msg_id0(objc_cls("NSMutableDictionary"), "dictionary");
     let set_obj: extern "C" fn(Id, Sel, Id, Id) = std::mem::transmute(objc_msgSend as *const ());
     if !font.is_null() {
-        set_obj(dict, objc_sel("setObject:forKey:"), font, nsstring("NSFont"));
+        set_obj(
+            dict,
+            objc_sel("setObject:forKey:"),
+            font,
+            nsstring("NSFont"),
+        );
     }
     if !color.is_null() {
-        set_obj(dict, objc_sel("setObject:forKey:"), color, nsstring("NSColor"));
+        set_obj(
+            dict,
+            objc_sel("setObject:forKey:"),
+            color,
+            nsstring("NSColor"),
+        );
     }
     if !para_style.is_null() {
         set_obj(
@@ -1507,7 +1534,12 @@ unsafe fn append_attr_text(
     let raw = msg_id0(objc_cls("NSAttributedString"), "alloc");
     let init_f: extern "C" fn(Id, Sel, Id, Id) -> Id =
         std::mem::transmute(objc_msgSend as *const ());
-    let attr_str = init_f(raw, objc_sel("initWithString:attributes:"), nsstring(text), dict);
+    let attr_str = init_f(
+        raw,
+        objc_sel("initWithString:attributes:"),
+        nsstring(text),
+        dict,
+    );
     if !attr_str.is_null() {
         msg_void_id(mas, "appendAttributedString:", attr_str);
     }
@@ -1534,7 +1566,9 @@ fn parse_tooltip_sections(payload: &PeekCardPayload) -> Vec<(Option<String>, Str
     if let Some(body) = &payload.body_preview {
         let mut cur_heading: Option<String> = None;
         let mut cur_lines: Vec<String> = Vec::new();
-        let flush = |h: &mut Option<String>, lines: &mut Vec<String>, out: &mut Vec<(Option<String>, String)>| {
+        let flush = |h: &mut Option<String>,
+                     lines: &mut Vec<String>,
+                     out: &mut Vec<(Option<String>, String)>| {
             let text = lines.join("\n").trim().to_string();
             if !text.is_empty() || h.is_some() {
                 if !text.is_empty() {
@@ -1547,7 +1581,10 @@ fn parse_tooltip_sections(payload: &PeekCardPayload) -> Vec<(Option<String>, Str
         };
         let mut clipped = body.trim().to_string();
         if clipped.chars().count() > PEEK_MAX_BODY_CHARS {
-            clipped = clipped.chars().take(PEEK_MAX_BODY_CHARS).collect::<String>();
+            clipped = clipped
+                .chars()
+                .take(PEEK_MAX_BODY_CHARS)
+                .collect::<String>();
             clipped.push_str("\n… (open Quick Note for full text)");
         }
         for raw_line in clipped.lines() {
@@ -1578,9 +1615,9 @@ fn parse_tooltip_sections(payload: &PeekCardPayload) -> Vec<(Option<String>, Str
         }
         // If body had no explicit heading, label it cleanly if tasks exist, else "Notes".
         if cur_heading.is_none() && !cur_lines.is_empty() {
-            let has_tasks = cur_lines
-                .iter()
-                .any(|l| l.starts_with("- [ ]") || l.starts_with("- [x]") || l.starts_with("- [X]"));
+            let has_tasks = cur_lines.iter().any(|l| {
+                l.starts_with("- [ ]") || l.starts_with("- [x]") || l.starts_with("- [X]")
+            });
             cur_heading = Some(if has_tasks {
                 "Next Steps".to_string()
             } else if sum.is_empty() {
@@ -1794,7 +1831,10 @@ impl MacPanelPeekRenderer {
                     msg_id_size(
                         bubble_layer,
                         "setShadowOffset:",
-                        CGSize { width: 0.0, height: -2.0 },
+                        CGSize {
+                            width: 0.0,
+                            height: -2.0,
+                        },
                     );
                     f_f64(bubble_layer, objc_sel("setShadowRadius:"), 5.0);
                     let f_f32: extern "C" fn(Id, Sel, f32) =
@@ -1807,30 +1847,57 @@ impl MacPanelPeekRenderer {
 
         let divider = Self::make_box_view(CGRect {
             origin: CGPoint { x: 0.0, y: 0.0 },
-            size: CGSize { width: 100.0, height: 1.0 },
+            size: CGSize {
+                width: 100.0,
+                height: 1.0,
+            },
         });
         let title = Self::make_label(
             "Project: FolderNote",
-            CGRect { origin: CGPoint { x: 0.0, y: 0.0 }, size: CGSize { width: 280.0, height: 22.0 } },
+            CGRect {
+                origin: CGPoint { x: 0.0, y: 0.0 },
+                size: CGSize {
+                    width: 280.0,
+                    height: 22.0,
+                },
+            },
             13.5,
             false,
         );
         let meta = Self::make_label(
             "",
-            CGRect { origin: CGPoint { x: 0.0, y: 0.0 }, size: CGSize { width: 120.0, height: 16.0 } },
+            CGRect {
+                origin: CGPoint { x: 0.0, y: 0.0 },
+                size: CGSize {
+                    width: 120.0,
+                    height: 16.0,
+                },
+            },
             10.5,
             false,
         );
         msg_void_isize(meta, "setAlignment:", 2 /* right */);
         let footer = Self::make_label(
             "",
-            CGRect { origin: CGPoint { x: 0.0, y: 0.0 }, size: CGSize { width: 240.0, height: 15.0 } },
+            CGRect {
+                origin: CGPoint { x: 0.0, y: 0.0 },
+                size: CGSize {
+                    width: 240.0,
+                    height: 15.0,
+                },
+            },
             10.0,
             false,
         );
         let scroll_hint = Self::make_label(
             "↓ Scroll",
-            CGRect { origin: CGPoint { x: 0.0, y: 0.0 }, size: CGSize { width: 64.0, height: 15.0 } },
+            CGRect {
+                origin: CGPoint { x: 0.0, y: 0.0 },
+                size: CGSize {
+                    width: 64.0,
+                    height: 15.0,
+                },
+            },
             10.0,
             true,
         );
@@ -1843,9 +1910,19 @@ impl MacPanelPeekRenderer {
         let image_view = init_rect(
             msg_id0(iv_cls, "alloc"),
             objc_sel("initWithFrame:"),
-            CGRect { origin: CGPoint { x: 0.0, y: 0.0 }, size: CGSize { width: 320.0, height: 140.0 } },
+            CGRect {
+                origin: CGPoint { x: 0.0, y: 0.0 },
+                size: CGSize {
+                    width: 320.0,
+                    height: 140.0,
+                },
+            },
         );
-        msg_void_usize(image_view, "setImageScaling:", 0 /* NSImageScaleProportionallyDown */);
+        msg_void_usize(
+            image_view,
+            "setImageScaling:",
+            0, /* NSImageScaleProportionallyDown */
+        );
         msg_void_bool(image_view, "setWantsLayer:", true);
         let iv_layer = msg_id0(image_view, "layer");
         if !iv_layer.is_null() {
@@ -1859,7 +1936,13 @@ impl MacPanelPeekRenderer {
         let scroll = init_rect(
             msg_id0(sv_cls, "alloc"),
             objc_sel("initWithFrame:"),
-            CGRect { origin: CGPoint { x: 0.0, y: 0.0 }, size: CGSize { width: 320.0, height: 60.0 } },
+            CGRect {
+                origin: CGPoint { x: 0.0, y: 0.0 },
+                size: CGSize {
+                    width: 320.0,
+                    height: 60.0,
+                },
+            },
         );
         msg_void_bool(scroll, "setHasVerticalScroller:", true);
         msg_void_bool(scroll, "setHasHorizontalScroller:", false);
@@ -1870,24 +1953,44 @@ impl MacPanelPeekRenderer {
         let text_view = init_rect(
             msg_id0(objc_cls("NSTextView"), "alloc"),
             objc_sel("initWithFrame:"),
-            CGRect { origin: CGPoint { x: 0.0, y: 0.0 }, size: CGSize { width: 320.0, height: 60.0 } },
+            CGRect {
+                origin: CGPoint { x: 0.0, y: 0.0 },
+                size: CGSize {
+                    width: 320.0,
+                    height: 60.0,
+                },
+            },
         );
         msg_void_bool(text_view, "setEditable:", false);
         msg_void_bool(text_view, "setSelectable:", false);
         msg_void_bool(text_view, "setDrawsBackground:", false);
         msg_void_bool(text_view, "setVerticallyResizable:", true);
         msg_void_bool(text_view, "setHorizontallyResizable:", false);
-        msg_id_size(text_view, "setTextContainerInset:", CGSize { width: 0.0, height: 2.0 });
+        msg_id_size(
+            text_view,
+            "setTextContainerInset:",
+            CGSize {
+                width: 0.0,
+                height: 2.0,
+            },
+        );
         let tc = msg_id0(text_view, "textContainer");
         if !tc.is_null() {
-            let f_f64: extern "C" fn(Id, Sel, f64) =
-                std::mem::transmute(objc_msgSend as *const ());
+            let f_f64: extern "C" fn(Id, Sel, f64) = std::mem::transmute(objc_msgSend as *const ());
             f_f64(tc, objc_sel("setLineFragmentPadding:"), 0.0);
             msg_void_bool(tc, "setWidthTracksTextView:", true);
         }
         msg_void_id(scroll, "setDocumentView:", text_view);
 
-        for v in [divider, title, meta, image_view, scroll, footer, scroll_hint] {
+        for v in [
+            divider,
+            title,
+            meta,
+            image_view,
+            scroll,
+            footer,
+            scroll_hint,
+        ] {
             if !v.is_null() && !content.is_null() {
                 msg_void_id(content, "addSubview:", v);
             }
@@ -1928,8 +2031,7 @@ impl MacPanelPeekRenderer {
                 "setShadowColor:",
                 nscolor_cg(0.0, 0.0, 0.0, if pal.is_dark { 0.55 } else { 0.22 }),
             );
-            let f_f32: extern "C" fn(Id, Sel, f32) =
-                std::mem::transmute(objc_msgSend as *const ());
+            let f_f32: extern "C" fn(Id, Sel, f32) = std::mem::transmute(objc_msgSend as *const ());
             f_f32(
                 bubble,
                 objc_sel("setShadowOpacity:"),
@@ -1947,7 +2049,12 @@ impl MacPanelPeekRenderer {
         msg_void_id(
             h.meta as Id,
             "setTextColor:",
-            nscolor(pal.accent_text.0, pal.accent_text.1, pal.accent_text.2, pal.accent_text.3),
+            nscolor(
+                pal.accent_text.0,
+                pal.accent_text.1,
+                pal.accent_text.2,
+                pal.accent_text.3,
+            ),
         );
         msg_void_id(
             h.footer as Id,
@@ -1957,9 +2064,18 @@ impl MacPanelPeekRenderer {
         msg_void_id(
             h.scroll_hint as Id,
             "setTextColor:",
-            nscolor(pal.accent_text.0, pal.accent_text.1, pal.accent_text.2, pal.accent_text.3),
+            nscolor(
+                pal.accent_text.0,
+                pal.accent_text.1,
+                pal.accent_text.2,
+                pal.accent_text.3,
+            ),
         );
-        msg_void_isize(h.scroll as Id, "setScrollerKnobStyle:", if pal.is_dark { 2 } else { 1 });
+        msg_void_isize(
+            h.scroll as Id,
+            "setScrollerKnobStyle:",
+            if pal.is_dark { 2 } else { 1 },
+        );
     }
 }
 
@@ -1996,7 +2112,12 @@ impl NativePeekRenderer for MacPanelPeekRenderer {
             let title_reg = msg_id_f64(font_cls, "systemFontOfSize:", 13.5 * fscale);
             let head_bold = msg_id_f64(font_cls, "boldSystemFontOfSize:", 12.5 * fscale);
             let body_reg = if payload.is_code {
-                msg_id_f64_f64(font_cls, "monospacedSystemFontOfSize:weight:", 11.2 * fscale, 0.0)
+                msg_id_f64_f64(
+                    font_cls,
+                    "monospacedSystemFontOfSize:weight:",
+                    11.2 * fscale,
+                    0.0,
+                )
             } else {
                 msg_id_f64(font_cls, "systemFontOfSize:", 12.2 * fscale)
             };
@@ -2004,12 +2125,20 @@ impl NativePeekRenderer for MacPanelPeekRenderer {
             let title_col = nscolor(pal.title.0, pal.title.1, pal.title.2, pal.title.3);
             let body_col = nscolor(pal.body.0, pal.body.1, pal.body.2, pal.body.3);
             let muted_col = nscolor(pal.muted.0, pal.muted.1, pal.muted.2, pal.muted.3);
-            let accent_col = nscolor(pal.accent_text.0, pal.accent_text.1, pal.accent_text.2, pal.accent_text.3);
+            let accent_col = nscolor(
+                pal.accent_text.0,
+                pal.accent_text.1,
+                pal.accent_text.2,
+                pal.accent_text.3,
+            );
 
             // Header: custom prefix (e.g. "Image: ", "Code: ", "ZIP: ") or "Project: " / "Family: ".
             let prefix = if let Some(p) = &payload.header_prefix {
                 p.as_str()
-            } else if !payload.family_lines.is_empty() && payload.body_preview.is_none() && payload.summary.is_empty() {
+            } else if !payload.family_lines.is_empty()
+                && payload.body_preview.is_none()
+                && payload.summary.is_empty()
+            {
                 "Family: "
             } else {
                 "Project: "
@@ -2037,7 +2166,11 @@ impl NativePeekRenderer for MacPanelPeekRenderer {
                     msg_void_id(h.image_view as Id, "setImage:", ns_img);
                     if !iv_layer.is_null() {
                         if is_pdf {
-                            msg_void_id(iv_layer, "setBackgroundColor:", nscolor_cg(1.0, 1.0, 1.0, 1.0));
+                            msg_void_id(
+                                iv_layer,
+                                "setBackgroundColor:",
+                                nscolor_cg(1.0, 1.0, 1.0, 1.0),
+                            );
                         } else {
                             msg_void_id(iv_layer, "setBackgroundColor:", ptr::null_mut());
                         }
@@ -2058,7 +2191,10 @@ impl NativePeekRenderer for MacPanelPeekRenderer {
                 }
                 msg_void_bool(h.image_view as Id, "setHidden:", true);
             }
-            let title_mas = msg_id0(msg_id0(objc_cls("NSMutableAttributedString"), "alloc"), "init");
+            let title_mas = msg_id0(
+                msg_id0(objc_cls("NSMutableAttributedString"), "alloc"),
+                "init",
+            );
             let title_ps = make_para_style(0.0, 0.0);
             append_attr_text(title_mas, prefix, title_bold, title_col, title_ps);
             append_attr_text(title_mas, &payload.title, title_reg, title_col, title_ps);
@@ -2083,7 +2219,10 @@ impl NativePeekRenderer for MacPanelPeekRenderer {
 
             // Structured rich-text sections inside scrollable NSTextView.
             let sections = parse_tooltip_sections(payload);
-            let body_mas = msg_id0(msg_id0(objc_cls("NSMutableAttributedString"), "alloc"), "init");
+            let body_mas = msg_id0(
+                msg_id0(objc_cls("NSMutableAttributedString"), "alloc"),
+                "init",
+            );
             let head_ps = make_para_style(1.0, 2.0);
             let body_ps = make_para_style(2.5, 9.0);
             let mut est_height = 6.0_f64;
@@ -2144,12 +2283,25 @@ impl NativePeekRenderer for MacPanelPeekRenderer {
             let footer_h = if has_footer { 24.0 } else { 10.0 };
             let img_block = if img_h > 0.0 { img_h + 10.0 } else { 0.0 };
             let has_text = !payload.summary.trim().is_empty()
-                || payload.body_preview.as_deref().map(|s| !s.trim().is_empty()).unwrap_or(false)
+                || payload
+                    .body_preview
+                    .as_deref()
+                    .map(|s| !s.trim().is_empty())
+                    .unwrap_or(false)
                 || !payload.family_lines.is_empty()
                 || !payload.extra_sections.is_empty();
-            let text_est = if img_h > 0.0 && !has_text { 0.0 } else { est_height * fscale };
-            let effective_max_h = if img_h > 0.0 { peek_max_h.max(280.0) } else { peek_max_h };
-            let natural_panel_h = PEEK_SHADOW_PAD * 2.0 + header_h + 10.0 + img_block + text_est + footer_h;
+            let text_est = if img_h > 0.0 && !has_text {
+                0.0
+            } else {
+                est_height * fscale
+            };
+            let effective_max_h = if img_h > 0.0 {
+                peek_max_h.max(280.0)
+            } else {
+                peek_max_h
+            };
+            let natural_panel_h =
+                PEEK_SHADOW_PAD * 2.0 + header_h + 10.0 + img_block + text_est + footer_h;
             let desired_panel_h = natural_panel_h.clamp(PEEK_MIN_HEIGHT, effective_max_h);
             let inner_h = desired_panel_h - PEEK_SHADOW_PAD * 2.0;
             let scroll_h = if img_h > 0.0 && !has_text {
@@ -2230,8 +2382,14 @@ impl NativePeekRenderer for MacPanelPeekRenderer {
                 h.title as Id,
                 "setFrame:",
                 CGRect {
-                    origin: CGPoint { x: bubble_left + PEEK_PAD, y: bubble_top - (header_h * 0.76) },
-                    size: CGSize { width: inner_w - badge_w - if has_badge { 6.0 } else { 0.0 }, height: 22.0 * fscale },
+                    origin: CGPoint {
+                        x: bubble_left + PEEK_PAD,
+                        y: bubble_top - (header_h * 0.76),
+                    },
+                    size: CGSize {
+                        width: inner_w - badge_w - if has_badge { 6.0 } else { 0.0 },
+                        height: 22.0 * fscale,
+                    },
                 },
             );
             if has_badge {
@@ -2239,8 +2397,14 @@ impl NativePeekRenderer for MacPanelPeekRenderer {
                     h.meta as Id,
                     "setFrame:",
                     CGRect {
-                        origin: CGPoint { x: bubble_left + bubble_w - PEEK_PAD - badge_w, y: bubble_top - 27.0 },
-                        size: CGSize { width: badge_w, height: 17.0 },
+                        origin: CGPoint {
+                            x: bubble_left + bubble_w - PEEK_PAD - badge_w,
+                            y: bubble_top - 27.0,
+                        },
+                        size: CGSize {
+                            width: badge_w,
+                            height: 17.0,
+                        },
                     },
                 );
             }
@@ -2249,8 +2413,14 @@ impl NativePeekRenderer for MacPanelPeekRenderer {
                 h.divider as Id,
                 "setFrame:",
                 CGRect {
-                    origin: CGPoint { x: bubble_left + 1.0, y: div_y },
-                    size: CGSize { width: bubble_w - 2.0, height: 1.0 },
+                    origin: CGPoint {
+                        x: bubble_left + 1.0,
+                        y: div_y,
+                    },
+                    size: CGSize {
+                        width: bubble_w - 2.0,
+                        height: 1.0,
+                    },
                 },
             );
             let scroll_y = PEEK_SHADOW_PAD + footer_h + 2.0;
@@ -2264,8 +2434,14 @@ impl NativePeekRenderer for MacPanelPeekRenderer {
                     h.image_view as Id,
                     "setFrame:",
                     CGRect {
-                        origin: CGPoint { x: bubble_left + PEEK_PAD, y: iv_y },
-                        size: CGSize { width: inner_w, height: img_h },
+                        origin: CGPoint {
+                            x: bubble_left + PEEK_PAD,
+                            y: iv_y,
+                        },
+                        size: CGSize {
+                            width: inner_w,
+                            height: img_h,
+                        },
                     },
                 );
             }
@@ -2275,17 +2451,30 @@ impl NativePeekRenderer for MacPanelPeekRenderer {
                     h.scroll as Id,
                     "setFrame:",
                     CGRect {
-                        origin: CGPoint { x: bubble_left + PEEK_PAD, y: scroll_y },
-                        size: CGSize { width: inner_w, height: scroll_h },
+                        origin: CGPoint {
+                            x: bubble_left + PEEK_PAD,
+                            y: scroll_y,
+                        },
+                        size: CGSize {
+                            width: inner_w,
+                            height: scroll_h,
+                        },
                     },
                 );
-                let text_w = if is_scrollable { inner_w - 12.0 } else { inner_w };
+                let text_w = if is_scrollable {
+                    inner_w - 12.0
+                } else {
+                    inner_w
+                };
                 msg_void_rect(
                     tv,
                     "setFrame:",
                     CGRect {
                         origin: CGPoint { x: 0.0, y: 0.0 },
-                        size: CGSize { width: text_w, height: text_est.max(scroll_h) },
+                        size: CGSize {
+                            width: text_w,
+                            height: text_est.max(scroll_h),
+                        },
                     },
                 );
             }
@@ -2301,21 +2490,37 @@ impl NativePeekRenderer for MacPanelPeekRenderer {
             msg_void_bool(h.footer as Id, "setHidden:", !has_footer);
             msg_void_bool(h.scroll_hint as Id, "setHidden:", !is_scrollable);
             if show_foot_row {
-                let foot_w = if is_scrollable { inner_w - 66.0 } else { inner_w };
+                let foot_w = if is_scrollable {
+                    inner_w - 66.0
+                } else {
+                    inner_w
+                };
                 msg_void_rect(
                     h.footer as Id,
                     "setFrame:",
                     CGRect {
-                        origin: CGPoint { x: bubble_left + PEEK_PAD, y: PEEK_SHADOW_PAD + 7.0 },
-                        size: CGSize { width: foot_w, height: 15.0 },
+                        origin: CGPoint {
+                            x: bubble_left + PEEK_PAD,
+                            y: PEEK_SHADOW_PAD + 7.0,
+                        },
+                        size: CGSize {
+                            width: foot_w,
+                            height: 15.0,
+                        },
                     },
                 );
                 msg_void_rect(
                     h.scroll_hint as Id,
                     "setFrame:",
                     CGRect {
-                        origin: CGPoint { x: bubble_left + bubble_w - PEEK_PAD - 62.0, y: PEEK_SHADOW_PAD + 7.0 },
-                        size: CGSize { width: 62.0, height: 15.0 },
+                        origin: CGPoint {
+                            x: bubble_left + bubble_w - PEEK_PAD - 62.0,
+                            y: PEEK_SHADOW_PAD + 7.0,
+                        },
+                        size: CGSize {
+                            width: 62.0,
+                            height: 15.0,
+                        },
                     },
                 );
             }
@@ -2324,12 +2529,24 @@ impl NativePeekRenderer for MacPanelPeekRenderer {
             msg_void_bool(h.scroll as Id, "setHasVerticalScroller:", is_scrollable);
 
             let target_frame = CGRect {
-                origin: CGPoint { x, y: panel_bottom_y },
-                size: CGSize { width: peek_w, height: desired_panel_h },
+                origin: CGPoint {
+                    x,
+                    y: panel_bottom_y,
+                },
+                size: CGSize {
+                    width: peek_w,
+                    height: desired_panel_h,
+                },
             };
             let qrect = CGRect {
-                origin: CGPoint { x, y: main_h - top_y },
-                size: CGSize { width: peek_w, height: desired_panel_h },
+                origin: CGPoint {
+                    x,
+                    y: main_h - top_y,
+                },
+                size: CGSize {
+                    width: peek_w,
+                    height: desired_panel_h,
+                },
             };
 
             let was_visible = self.handles.lock().unwrap().visible;
@@ -2342,7 +2559,10 @@ impl NativePeekRenderer for MacPanelPeekRenderer {
                     -6.0
                 };
                 let start_frame = CGRect {
-                    origin: CGPoint { x: x + slide_dx, y: panel_bottom_y },
+                    origin: CGPoint {
+                        x: x + slide_dx,
+                        y: panel_bottom_y,
+                    },
                     size: target_frame.size,
                 };
                 msg_void_rect_display(panel, start_frame, false);
@@ -2381,7 +2601,8 @@ impl NativePeekRenderer for MacPanelPeekRenderer {
             g.scrollable = false;
             if v {
                 let wait = if is_reduced_motion() { 0 } else { 110 };
-                g.hide_at = Some(std::time::Instant::now() + std::time::Duration::from_millis(wait));
+                g.hide_at =
+                    Some(std::time::Instant::now() + std::time::Duration::from_millis(wait));
             }
             (g.panel, v)
         };
@@ -2488,7 +2709,8 @@ extern "C" fn qn_perform_key_equiv(this: Id, _cmd: Sel, event: Id) -> bool {
         if event.is_null() {
             return false;
         }
-        let mods_f: extern "C" fn(Id, Sel) -> usize = std::mem::transmute(objc_msgSend as *const ());
+        let mods_f: extern "C" fn(Id, Sel) -> usize =
+            std::mem::transmute(objc_msgSend as *const ());
         let code_f: extern "C" fn(Id, Sel) -> u16 = std::mem::transmute(objc_msgSend as *const ());
         let mods = mods_f(event, objc_sel("modifierFlags"));
         let keycode = code_f(event, objc_sel("keyCode"));
@@ -2633,7 +2855,13 @@ impl MacQuickNotePanel {
         }
     }
 
-    unsafe fn make_button(title: &str, frame: CGRect, target: Id, action: &str, primary: bool) -> Id {
+    unsafe fn make_button(
+        title: &str,
+        frame: CGRect,
+        target: Id,
+        action: &str,
+        primary: bool,
+    ) -> Id {
         let cls = objc_cls("NSButton");
         let btn = msg_id0(cls, "alloc");
         let init_f: extern "C" fn(Id, Sel, CGRect) -> Id =
@@ -2646,7 +2874,11 @@ impl MacQuickNotePanel {
         msg_void_usize(btn, "setBezelStyle:", 1 /* NSBezelStyleRounded */);
         let font = msg_id_f64(
             objc_cls("NSFont"),
-            if primary { "boldSystemFontOfSize:" } else { "systemFontOfSize:" },
+            if primary {
+                "boldSystemFontOfSize:"
+            } else {
+                "systemFontOfSize:"
+            },
             12.5,
         );
         if !font.is_null() {
@@ -2690,7 +2922,10 @@ impl MacQuickNotePanel {
         let target = msg_id0(msg_id0(tgt_cls, "alloc"), "init");
         let rect = CGRect {
             origin: CGPoint { x: 0.0, y: 0.0 },
-            size: CGSize { width: QN_WIDTH, height: QN_HEIGHT },
+            size: CGSize {
+                width: QN_WIDTH,
+                height: QN_HEIGHT,
+            },
         };
         let init_f: extern "C" fn(Id, Sel, CGRect, usize, usize, bool) -> Id =
             std::mem::transmute(objc_msgSend as *const ());
@@ -2717,7 +2952,11 @@ impl MacQuickNotePanel {
         msg_void_bool(panel, "setHidesOnDeactivate:", false);
         msg_void_bool(panel, "setReleasedWhenClosed:", false);
         msg_void_bool(panel, "setMovableByWindowBackground:", true);
-        msg_void_id(panel, "setBackgroundColor:", msg_id0(objc_cls("NSColor"), "clearColor"));
+        msg_void_id(
+            panel,
+            "setBackgroundColor:",
+            msg_id0(objc_cls("NSColor"), "clearColor"),
+        );
         msg_void_f64(panel, "setAlphaValue:", 0.0);
 
         let content = msg_id0(panel, "contentView");
@@ -2734,26 +2973,62 @@ impl MacQuickNotePanel {
 
         let header_title = MacPanelPeekRenderer::make_label(
             "Quick Note",
-            CGRect { origin: CGPoint { x: pad, y: QN_HEIGHT - 36.0 }, size: CGSize { width: full_w - 110.0, height: 22.0 } },
+            CGRect {
+                origin: CGPoint {
+                    x: pad,
+                    y: QN_HEIGHT - 36.0,
+                },
+                size: CGSize {
+                    width: full_w - 110.0,
+                    height: 22.0,
+                },
+            },
             15.0,
             true,
         );
         let header_sub = MacPanelPeekRenderer::make_label(
             "",
-            CGRect { origin: CGPoint { x: pad, y: QN_HEIGHT - 54.0 }, size: CGSize { width: full_w - 110.0, height: 16.0 } },
+            CGRect {
+                origin: CGPoint {
+                    x: pad,
+                    y: QN_HEIGHT - 54.0,
+                },
+                size: CGSize {
+                    width: full_w - 110.0,
+                    height: 16.0,
+                },
+            },
             10.5,
             false,
         );
         let stats_pill = MacPanelPeekRenderer::make_label(
             "",
-            CGRect { origin: CGPoint { x: QN_WIDTH - 146.0, y: QN_HEIGHT - 36.0 }, size: CGSize { width: 92.0, height: 18.0 } },
+            CGRect {
+                origin: CGPoint {
+                    x: QN_WIDTH - 146.0,
+                    y: QN_HEIGHT - 36.0,
+                },
+                size: CGSize {
+                    width: 92.0,
+                    height: 18.0,
+                },
+            },
             10.5,
             false,
         );
         msg_void_isize(stats_pill, "setAlignment:", 2);
         let close_btn = Self::make_button(
             "✕",
-            CGRect { origin: CGPoint { x: QN_WIDTH - 46.0, y: QN_HEIGHT - 41.0 }, size: CGSize { width: 30.0, height: 28.0 } },
+            CGRect {
+                origin: CGPoint {
+                    x: QN_WIDTH - 46.0,
+                    y: QN_HEIGHT - 41.0,
+                },
+                size: CGSize {
+                    width: 30.0,
+                    height: 28.0,
+                },
+            },
             target,
             "onCancel:",
             false,
@@ -2761,29 +3036,74 @@ impl MacQuickNotePanel {
 
         let lbl_title = MacPanelPeekRenderer::make_label(
             "Title",
-            CGRect { origin: CGPoint { x: pad, y: QN_HEIGHT - 78.0 }, size: CGSize { width: 80.0, height: 15.0 } },
+            CGRect {
+                origin: CGPoint {
+                    x: pad,
+                    y: QN_HEIGHT - 78.0,
+                },
+                size: CGSize {
+                    width: 80.0,
+                    height: 15.0,
+                },
+            },
             11.0,
             true,
         );
         let title_field = Self::make_input(
             "Folder title",
-            CGRect { origin: CGPoint { x: pad, y: QN_HEIGHT - 106.0 }, size: CGSize { width: full_w, height: 26.0 } },
+            CGRect {
+                origin: CGPoint {
+                    x: pad,
+                    y: QN_HEIGHT - 106.0,
+                },
+                size: CGSize {
+                    width: full_w,
+                    height: 26.0,
+                },
+            },
         );
 
         let lbl_summary = MacPanelPeekRenderer::make_label(
             "Summary (shown on hover)",
-            CGRect { origin: CGPoint { x: pad, y: QN_HEIGHT - 129.0 }, size: CGSize { width: 200.0, height: 15.0 } },
+            CGRect {
+                origin: CGPoint {
+                    x: pad,
+                    y: QN_HEIGHT - 129.0,
+                },
+                size: CGSize {
+                    width: 200.0,
+                    height: 15.0,
+                },
+            },
             11.0,
             true,
         );
         let summary_field = Self::make_input(
             "One-line summary",
-            CGRect { origin: CGPoint { x: pad, y: QN_HEIGHT - 157.0 }, size: CGSize { width: full_w, height: 26.0 } },
+            CGRect {
+                origin: CGPoint {
+                    x: pad,
+                    y: QN_HEIGHT - 157.0,
+                },
+                size: CGSize {
+                    width: full_w,
+                    height: 26.0,
+                },
+            },
         );
 
         let lbl_status = MacPanelPeekRenderer::make_label(
             "Status",
-            CGRect { origin: CGPoint { x: pad, y: QN_HEIGHT - 180.0 }, size: CGSize { width: 80.0, height: 15.0 } },
+            CGRect {
+                origin: CGPoint {
+                    x: pad,
+                    y: QN_HEIGHT - 180.0,
+                },
+                size: CGSize {
+                    width: 80.0,
+                    height: 15.0,
+                },
+            },
             11.0,
             true,
         );
@@ -2805,23 +3125,59 @@ impl MacQuickNotePanel {
         msg_void_rect(
             status_seg,
             "setFrame:",
-            CGRect { origin: CGPoint { x: pad, y: QN_HEIGHT - 208.0 }, size: CGSize { width: full_w, height: 24.0 } },
+            CGRect {
+                origin: CGPoint {
+                    x: pad,
+                    y: QN_HEIGHT - 208.0,
+                },
+                size: CGSize {
+                    width: full_w,
+                    height: 24.0,
+                },
+            },
         );
 
         let lbl_tags = MacPanelPeekRenderer::make_label(
             "Tags (comma separated)",
-            CGRect { origin: CGPoint { x: pad, y: QN_HEIGHT - 231.0 }, size: CGSize { width: 200.0, height: 15.0 } },
+            CGRect {
+                origin: CGPoint {
+                    x: pad,
+                    y: QN_HEIGHT - 231.0,
+                },
+                size: CGSize {
+                    width: 200.0,
+                    height: 15.0,
+                },
+            },
             11.0,
             true,
         );
         let tags_field = Self::make_input(
             "client, project, active",
-            CGRect { origin: CGPoint { x: pad, y: QN_HEIGHT - 259.0 }, size: CGSize { width: full_w, height: 26.0 } },
+            CGRect {
+                origin: CGPoint {
+                    x: pad,
+                    y: QN_HEIGHT - 259.0,
+                },
+                size: CGSize {
+                    width: full_w,
+                    height: 26.0,
+                },
+            },
         );
 
         let lbl_body = MacPanelPeekRenderer::make_label(
             "Note body (Markdown · scrollable)",
-            CGRect { origin: CGPoint { x: pad, y: QN_HEIGHT - 282.0 }, size: CGSize { width: 260.0, height: 15.0 } },
+            CGRect {
+                origin: CGPoint {
+                    x: pad,
+                    y: QN_HEIGHT - 282.0,
+                },
+                size: CGSize {
+                    width: 260.0,
+                    height: 15.0,
+                },
+            },
             11.0,
             true,
         );
@@ -2831,7 +3187,13 @@ impl MacQuickNotePanel {
         let body_scroll = init_r(
             msg_id0(sv_cls, "alloc"),
             objc_sel("initWithFrame:"),
-            CGRect { origin: CGPoint { x: pad, y: 68.0 }, size: CGSize { width: full_w, height: 74.0 } },
+            CGRect {
+                origin: CGPoint { x: pad, y: 68.0 },
+                size: CGSize {
+                    width: full_w,
+                    height: 74.0,
+                },
+            },
         );
         msg_void_bool(body_scroll, "setHasVerticalScroller:", true);
         msg_void_bool(body_scroll, "setAutohidesScrollers:", true);
@@ -2839,15 +3201,33 @@ impl MacQuickNotePanel {
         let body_view = init_r(
             msg_id0(objc_cls("NSTextView"), "alloc"),
             objc_sel("initWithFrame:"),
-            CGRect { origin: CGPoint { x: 0.0, y: 0.0 }, size: CGSize { width: full_w - 6.0, height: 74.0 } },
+            CGRect {
+                origin: CGPoint { x: 0.0, y: 0.0 },
+                size: CGSize {
+                    width: full_w - 6.0,
+                    height: 74.0,
+                },
+            },
         );
         msg_void_bool(body_view, "setEditable:", true);
         msg_void_bool(body_view, "setSelectable:", true);
         msg_void_bool(body_view, "setRichText:", false);
         msg_void_bool(body_view, "setVerticallyResizable:", true);
         msg_void_bool(body_view, "setHorizontallyResizable:", false);
-        msg_id_size(body_view, "setTextContainerInset:", CGSize { width: 4.0, height: 4.0 });
-        let body_font = msg_id_f64_f64(objc_cls("NSFont"), "monospacedSystemFontOfSize:weight:", 12.0, 0.0);
+        msg_id_size(
+            body_view,
+            "setTextContainerInset:",
+            CGSize {
+                width: 4.0,
+                height: 4.0,
+            },
+        );
+        let body_font = msg_id_f64_f64(
+            objc_cls("NSFont"),
+            "monospacedSystemFontOfSize:weight:",
+            12.0,
+            0.0,
+        );
         if !body_font.is_null() {
             msg_void_id(body_view, "setFont:", body_font);
         }
@@ -2859,56 +3239,116 @@ impl MacQuickNotePanel {
 
         let feedback_lbl = MacPanelPeekRenderer::make_label(
             "⌘S / ⌘Enter to save · Esc to close",
-            CGRect { origin: CGPoint { x: pad, y: 45.0 }, size: CGSize { width: full_w, height: 16.0 } },
+            CGRect {
+                origin: CGPoint { x: pad, y: 45.0 },
+                size: CGSize {
+                    width: full_w,
+                    height: 16.0,
+                },
+            },
             10.5,
             false,
         );
 
         let delete_btn = Self::make_button(
             "Delete",
-            CGRect { origin: CGPoint { x: pad, y: 12.0 }, size: CGSize { width: 70.0, height: 28.0 } },
+            CGRect {
+                origin: CGPoint { x: pad, y: 12.0 },
+                size: CGSize {
+                    width: 70.0,
+                    height: 28.0,
+                },
+            },
             target,
             "onDelete:",
             false,
         );
         let copy_btn = Self::make_button(
             "Copy Path",
-            CGRect { origin: CGPoint { x: pad + 76.0, y: 12.0 }, size: CGSize { width: 84.0, height: 28.0 } },
+            CGRect {
+                origin: CGPoint {
+                    x: pad + 76.0,
+                    y: 12.0,
+                },
+                size: CGSize {
+                    width: 84.0,
+                    height: 28.0,
+                },
+            },
             target,
             "onCopyPath:",
             false,
         );
         let open_full_btn = Self::make_button(
             "Full App ↗",
-            CGRect { origin: CGPoint { x: pad + 166.0, y: 12.0 }, size: CGSize { width: 86.0, height: 28.0 } },
+            CGRect {
+                origin: CGPoint {
+                    x: pad + 166.0,
+                    y: 12.0,
+                },
+                size: CGSize {
+                    width: 86.0,
+                    height: 28.0,
+                },
+            },
             target,
             "onOpenFull:",
             false,
         );
         let cancel_btn = Self::make_button(
             "Cancel",
-            CGRect { origin: CGPoint { x: QN_WIDTH - pad - 150.0, y: 12.0 }, size: CGSize { width: 70.0, height: 28.0 } },
+            CGRect {
+                origin: CGPoint {
+                    x: QN_WIDTH - pad - 150.0,
+                    y: 12.0,
+                },
+                size: CGSize {
+                    width: 70.0,
+                    height: 28.0,
+                },
+            },
             target,
             "onCancel:",
             false,
         );
         let save_btn = Self::make_button(
             "Save",
-            CGRect { origin: CGPoint { x: QN_WIDTH - pad - 74.0, y: 12.0 }, size: CGSize { width: 74.0, height: 28.0 } },
+            CGRect {
+                origin: CGPoint {
+                    x: QN_WIDTH - pad - 74.0,
+                    y: 12.0,
+                },
+                size: CGSize {
+                    width: 74.0,
+                    height: 28.0,
+                },
+            },
             target,
             "onSave:",
             true,
         );
 
         for v in [
-            header_title, header_sub, stats_pill, close_btn,
-            lbl_title, title_field,
-            lbl_summary, summary_field,
-            lbl_status, status_seg,
-            lbl_tags, tags_field,
-            lbl_body, body_scroll,
+            header_title,
+            header_sub,
+            stats_pill,
+            close_btn,
+            lbl_title,
+            title_field,
+            lbl_summary,
+            summary_field,
+            lbl_status,
+            status_seg,
+            lbl_tags,
+            tags_field,
+            lbl_body,
+            body_scroll,
             feedback_lbl,
-            delete_btn, copy_btn, open_full_btn, cancel_btn, save_btn,
+            delete_btn,
+            copy_btn,
+            open_full_btn,
+            cancel_btn,
+            save_btn,
         ] {
             if !v.is_null() {
                 msg_void_id(content, "addSubview:", v);
@@ -2959,8 +3399,16 @@ impl MacQuickNotePanel {
             apply_panel_appearance(panel, pal.is_dark);
             let layer = msg_id0(content, "layer");
             if !layer.is_null() {
-                msg_void_id(layer, "setBackgroundColor:", nscolor_cg(pal.bg.0, pal.bg.1, pal.bg.2, pal.bg.3));
-                msg_void_id(layer, "setBorderColor:", nscolor_cg(pal.border.0, pal.border.1, pal.border.2, pal.border.3));
+                msg_void_id(
+                    layer,
+                    "setBackgroundColor:",
+                    nscolor_cg(pal.bg.0, pal.bg.1, pal.bg.2, pal.bg.3),
+                );
+                msg_void_id(
+                    layer,
+                    "setBorderColor:",
+                    nscolor_cg(pal.border.0, pal.border.1, pal.border.2, pal.border.3),
+                );
             }
 
             let g = self.handles.lock().unwrap();
@@ -2971,17 +3419,37 @@ impl MacQuickNotePanel {
             msg_void_id(
                 g.header_title as Id,
                 "setStringValue:",
-                nsstring(&format!("{}  {}", if input.exists { "Edit Note" } else { "Quick Note" }, folder_name)),
+                nsstring(&format!(
+                    "{}  {}",
+                    if input.exists {
+                        "Edit Note"
+                    } else {
+                        "Quick Note"
+                    },
+                    folder_name
+                )),
             );
-            msg_void_id(g.header_title as Id, "setTextColor:", nscolor(pal.title.0, pal.title.1, pal.title.2, pal.title.3));
+            msg_void_id(
+                g.header_title as Id,
+                "setTextColor:",
+                nscolor(pal.title.0, pal.title.1, pal.title.2, pal.title.3),
+            );
 
             let short_path = if let Ok(home) = std::env::var("HOME") {
-                input.path.strip_prefix(&home).map(|r| format!("~{r}")).unwrap_or_else(|| input.path.clone())
+                input
+                    .path
+                    .strip_prefix(&home)
+                    .map(|r| format!("~{r}"))
+                    .unwrap_or_else(|| input.path.clone())
             } else {
                 input.path.clone()
             };
             msg_void_id(g.header_sub as Id, "setStringValue:", nsstring(&short_path));
-            msg_void_id(g.header_sub as Id, "setTextColor:", nscolor(pal.muted.0, pal.muted.1, pal.muted.2, pal.muted.3));
+            msg_void_id(
+                g.header_sub as Id,
+                "setTextColor:",
+                nscolor(pal.muted.0, pal.muted.1, pal.muted.2, pal.muted.3),
+            );
 
             let pill_text = input
                 .checklist_line
@@ -2989,23 +3457,60 @@ impl MacQuickNotePanel {
                 .or_else(|| input.stats_line.clone())
                 .unwrap_or_default();
             msg_void_id(g.stats_pill as Id, "setStringValue:", nsstring(&pill_text));
-            msg_void_id(g.stats_pill as Id, "setTextColor:", nscolor(pal.accent_text.0, pal.accent_text.1, pal.accent_text.2, pal.accent_text.3));
+            msg_void_id(
+                g.stats_pill as Id,
+                "setTextColor:",
+                nscolor(
+                    pal.accent_text.0,
+                    pal.accent_text.1,
+                    pal.accent_text.2,
+                    pal.accent_text.3,
+                ),
+            );
 
-            msg_void_id(g.title_field as Id, "setStringValue:", nsstring(&input.title));
-            msg_void_id(g.summary_field as Id, "setStringValue:", nsstring(&input.summary));
-            msg_void_id(g.tags_field as Id, "setStringValue:", nsstring(&input.tags.join(", ")));
+            msg_void_id(
+                g.title_field as Id,
+                "setStringValue:",
+                nsstring(&input.title),
+            );
+            msg_void_id(
+                g.summary_field as Id,
+                "setStringValue:",
+                nsstring(&input.summary),
+            );
+            msg_void_id(
+                g.tags_field as Id,
+                "setStringValue:",
+                nsstring(&input.tags.join(", ")),
+            );
             msg_void_id(g.body_view as Id, "setString:", nsstring(&input.body_md));
-            msg_void_id(g.body_view as Id, "setTextColor:", nscolor(pal.title.0, pal.title.1, pal.title.2, pal.title.3));
-            msg_void_id(g.body_view as Id, "setBackgroundColor:", nscolor(pal.surface.0, pal.surface.1, pal.surface.2, pal.surface.3));
+            msg_void_id(
+                g.body_view as Id,
+                "setTextColor:",
+                nscolor(pal.title.0, pal.title.1, pal.title.2, pal.title.3),
+            );
+            msg_void_id(
+                g.body_view as Id,
+                "setBackgroundColor:",
+                nscolor(pal.surface.0, pal.surface.1, pal.surface.2, pal.surface.3),
+            );
             msg_void_bool(g.body_view as Id, "setDrawsBackground:", true);
-            msg_void_isize(g.body_scroll as Id, "setScrollerKnobStyle:", if pal.is_dark { 2 } else { 1 });
+            msg_void_isize(
+                g.body_scroll as Id,
+                "setScrollerKnobStyle:",
+                if pal.is_dark { 2 } else { 1 },
+            );
 
             let status_idx = input
                 .status
                 .as_deref()
                 .and_then(|st| QN_STATUSES.iter().position(|x| x.eq_ignore_ascii_case(st)))
                 .unwrap_or(1 /* Active */);
-            msg_void_isize(g.status_seg as Id, "setSelectedSegment:", status_idx as isize);
+            msg_void_isize(
+                g.status_seg as Id,
+                "setSelectedSegment:",
+                status_idx as isize,
+            );
 
             msg_void_bool(g.delete_btn as Id, "setHidden:", !input.exists);
             msg_void_id(g.save_btn as Id, "setTitle:", nsstring("Save"));
@@ -3025,8 +3530,14 @@ impl MacQuickNotePanel {
                 .unwrap_or(ScreenPoint { x: 640, y: 260 });
             let (x, top_y, _) = quartz_to_appkit_rect(pt, QN_WIDTH, QN_HEIGHT, 16.0, 24.0);
             let target_frame = CGRect {
-                origin: CGPoint { x, y: top_y - QN_HEIGHT },
-                size: CGSize { width: QN_WIDTH, height: QN_HEIGHT },
+                origin: CGPoint {
+                    x,
+                    y: top_y - QN_HEIGHT,
+                },
+                size: CGSize {
+                    width: QN_WIDTH,
+                    height: QN_HEIGHT,
+                },
             };
             let start_frame = CGRect {
                 origin: CGPoint {
@@ -3097,7 +3608,9 @@ impl MacQuickNotePanel {
     /// reading live form values for `Save`.
     pub fn drain_events(&self) -> Vec<QuickNoteEvent> {
         let raw: Vec<QuickNoteEvent> = {
-            let Ok(mut q) = QN_EVENTS.lock() else { return Vec::new() };
+            let Ok(mut q) = QN_EVENTS.lock() else {
+                return Vec::new();
+            };
             std::mem::take(&mut *q)
         };
         if raw.is_empty() {
@@ -3111,10 +3624,12 @@ impl MacQuickNotePanel {
                         let title = msg_string_to_rust(msg_id0(g.title_field as Id, "stringValue"))
                             .trim()
                             .to_string();
-                        let summary = msg_string_to_rust(msg_id0(g.summary_field as Id, "stringValue"))
-                            .trim()
-                            .to_string();
-                        let tags_raw = msg_string_to_rust(msg_id0(g.tags_field as Id, "stringValue"));
+                        let summary =
+                            msg_string_to_rust(msg_id0(g.summary_field as Id, "stringValue"))
+                                .trim()
+                                .to_string();
+                        let tags_raw =
+                            msg_string_to_rust(msg_id0(g.tags_field as Id, "stringValue"));
                         let tags = tags_raw
                             .split(',')
                             .map(|s| s.trim().to_string())

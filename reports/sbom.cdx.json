@@ -1,0 +1,2795 @@
+{
+  "bomFormat": "CycloneDX",
+  "specVersion": "1.5",
+  "version": 1,
+  "metadata": {
+    "component": {
+      "type": "application",
+      "name": "FolderNote",
+      "version": "1.1.0"
+    },
+    "tools": {
+      "components": [
+        {
+          "type": "application",
+          "name": "cargo-metadata-sbom",
+          "version": "1.0"
+        }
+      ]
+    }
+  },
+  "components": [
+    {
+      "type": "library",
+      "name": "aead",
+      "version": "0.6.1",
+      "purl": "pkg:cargo/aead@0.6.1",
+      "licenses": [
+        {
+          "expression": "MIT OR Apache-2.0"
+        }
+      ],
+      "supplier": {
+        "name": "NOASSERTION"
+      }
+    },
+    {
+      "type": "library",
+      "name": "aho-corasick",
+      "version": "1.1.5",
+      "purl": "pkg:cargo/aho-corasick@1.1.5",
+      "licenses": [
+        {
+          "expression": "Unlicense OR MIT"
+        }
+      ],
+      "supplier": {
+        "name": "NOASSERTION"
+      }
+    },
+    {
+      "type": "library",
+      "name": "anstream",
+      "version": "1.0.1",
+      "purl": "pkg:cargo/anstream@1.0.1",
+      "licenses": [
+        {
+          "expression": "MIT OR Apache-2.0"
+        }
+      ],
+      "supplier": {
+        "name": "NOASSERTION"
+      }
+    },
+    {
+      "type": "library",
+      "name": "anstyle",
+      "version": "1.0.15",
+      "purl": "pkg:cargo/anstyle@1.0.15",
+      "licenses": [
+        {
+          "expression": "MIT OR Apache-2.0"
+        }
+      ],
+      "supplier": {
+        "name": "NOASSERTION"
+      }
+    },
+    {
+      "type": "library",
+      "name": "anstyle-parse",
+      "version": "1.0.1",
+      "purl": "pkg:cargo/anstyle-parse@1.0.1",
+      "licenses": [
+        {
+          "expression": "MIT OR Apache-2.0"
+        }
+      ],
+      "supplier": {
+        "name": "NOASSERTION"
+      }
+    },
+    {
+      "type": "library",
+      "name": "anstyle-query",
+      "version": "1.1.6",
+      "purl": "pkg:cargo/anstyle-query@1.1.6",
+      "licenses": [
+        {
+          "expression": "MIT OR Apache-2.0"
+        }
+      ],
+      "supplier": {
+        "name": "NOASSERTION"
+      }
+    },
+    {
+      "type": "library",
+      "name": "anstyle-wincon",
+      "version": "3.0.12",
+      "purl": "pkg:cargo/anstyle-wincon@3.0.12",
+      "licenses": [
+        {
+          "expression": "MIT OR Apache-2.0"
+        }
+      ],
+      "supplier": {
+        "name": "NOASSERTION"
+      }
+    },
+    {
+      "type": "library",
+      "name": "anyhow",
+      "version": "1.0.105",
+      "purl": "pkg:cargo/anyhow@1.0.105",
+      "licenses": [
+        {
+          "expression": "MIT OR Apache-2.0"
+        }
+      ],
+      "supplier": {
+        "name": "NOASSERTION"
+      }
+    },
+    {
+      "type": "library",
+      "name": "argon2",
+      "version": "0.6.0",
+      "purl": "pkg:cargo/argon2@0.6.0",
+      "licenses": [
+        {
+          "expression": "MIT OR Apache-2.0"
+        }
+      ],
+      "supplier": {
+        "name": "NOASSERTION"
+      }
+    },
+    {
+      "type": "library",
+      "name": "arrayvec",
+      "version": "0.7.9",
+      "purl": "pkg:cargo/arrayvec@0.7.9",
+      "licenses": [
+        {
+          "expression": "MIT OR Apache-2.0"
+        }
+      ],
+      "supplier": {
+        "name": "NOASSERTION"
+      }
+    },
+    {
+      "type": "library",
+      "name": "base32",
+      "version": "1.0.0",
+      "purl": "pkg:cargo/base32@1.0.0",
+      "licenses": [
+        {
+          "expression": "MIT OR Apache-2.0"
+        }
+      ],
+      "supplier": {
+        "name": "NOASSERTION"
+      }
+    },
+    {
+      "type": "library",
+      "name": "base64ct",
+      "version": "1.8.3",
+      "purl": "pkg:cargo/base64ct@1.8.3",
+      "licenses": [
+        {
+          "expression": "Apache-2.0 OR MIT"
+        }
+      ],
+      "supplier": {
+        "name": "NOASSERTION"
+      }
+    },
+    {
+      "type": "library",
+      "name": "bitflags",
+      "version": "2.13.2",
+      "purl": "pkg:cargo/bitflags@2.13.2",
+      "licenses": [
+        {
+          "expression": "MIT OR Apache-2.0"
+        }
+      ],
+      "supplier": {
+        "name": "NOASSERTION"
+      }
+    },
+    {
+      "type": "library",
+      "name": "blake2",
+      "version": "0.11.0",
+      "purl": "pkg:cargo/blake2@0.11.0",
+      "licenses": [
+        {
+          "expression": "MIT OR Apache-2.0"
+        }
+      ],
+      "supplier": {
+        "name": "NOASSERTION"
+      }
+    },
+    {
+      "type": "library",
+      "name": "blake3",
+      "version": "1.8.9",
+      "purl": "pkg:cargo/blake3@1.8.9",
+      "licenses": [
+        {
+          "expression": "CC0-1.0 OR Apache-2.0 OR Apache-2.0 WITH LLVM-exception"
+        }
+      ],
+      "supplier": {
+        "name": "NOASSERTION"
+      }
+    },
+    {
+      "type": "library",
+      "name": "block-buffer",
+      "version": "0.12.3",
+      "purl": "pkg:cargo/block-buffer@0.12.3",
+      "licenses": [
+        {
+          "expression": "MIT OR Apache-2.0"
+        }
+      ],
+      "supplier": {
+        "name": "NOASSERTION"
+      }
+    },
+    {
+      "type": "library",
+      "name": "bstr",
+      "version": "1.14.0",
+      "purl": "pkg:cargo/bstr@1.14.0",
+      "licenses": [
+        {
+          "expression": "MIT OR Apache-2.0"
+        }
+      ],
+      "supplier": {
+        "name": "NOASSERTION"
+      }
+    },
+    {
+      "type": "library",
+      "name": "bumpalo",
+      "version": "3.20.4",
+      "purl": "pkg:cargo/bumpalo@3.20.4",
+      "licenses": [
+        {
+          "expression": "MIT OR Apache-2.0"
+        }
+      ],
+      "supplier": {
+        "name": "NOASSERTION"
+      }
+    },
+    {
+      "type": "library",
+      "name": "caseless",
+      "version": "0.2.2",
+      "purl": "pkg:cargo/caseless@0.2.2",
+      "licenses": [
+        {
+          "expression": "MIT"
+        }
+      ],
+      "supplier": {
+        "name": "NOASSERTION"
+      }
+    },
+    {
+      "type": "library",
+      "name": "cc",
+      "version": "1.15.0",
+      "purl": "pkg:cargo/cc@1.15.0",
+      "licenses": [
+        {
+          "expression": "MIT OR Apache-2.0"
+        }
+      ],
+      "supplier": {
+        "name": "NOASSERTION"
+      }
+    },
+    {
+      "type": "library",
+      "name": "cfg-if",
+      "version": "1.0.5",
+      "purl": "pkg:cargo/cfg-if@1.0.5",
+      "licenses": [
+        {
+          "expression": "MIT OR Apache-2.0"
+        }
+      ],
+      "supplier": {
+        "name": "NOASSERTION"
+      }
+    },
+    {
+      "type": "library",
+      "name": "chacha20",
+      "version": "0.10.2",
+      "purl": "pkg:cargo/chacha20@0.10.2",
+      "licenses": [
+        {
+          "expression": "MIT OR Apache-2.0"
+        }
+      ],
+      "supplier": {
+        "name": "NOASSERTION"
+      }
+    },
+    {
+      "type": "library",
+      "name": "chacha20poly1305",
+      "version": "0.11.0",
+      "purl": "pkg:cargo/chacha20poly1305@0.11.0",
+      "licenses": [
+        {
+          "expression": "Apache-2.0 OR MIT"
+        }
+      ],
+      "supplier": {
+        "name": "NOASSERTION"
+      }
+    },
+    {
+      "type": "library",
+      "name": "cipher",
+      "version": "0.5.2",
+      "purl": "pkg:cargo/cipher@0.5.2",
+      "licenses": [
+        {
+          "expression": "MIT OR Apache-2.0"
+        }
+      ],
+      "supplier": {
+        "name": "NOASSERTION"
+      }
+    },
+    {
+      "type": "library",
+      "name": "clap",
+      "version": "4.6.10",
+      "purl": "pkg:cargo/clap@4.6.10",
+      "licenses": [
+        {
+          "expression": "MIT OR Apache-2.0"
+        }
+      ],
+      "supplier": {
+        "name": "NOASSERTION"
+      }
+    },
+    {
+      "type": "library",
+      "name": "clap_builder",
+      "version": "4.6.10",
+      "purl": "pkg:cargo/clap_builder@4.6.10",
+      "licenses": [
+        {
+          "expression": "MIT OR Apache-2.0"
+        }
+      ],
+      "supplier": {
+        "name": "NOASSERTION"
+      }
+    },
+    {
+      "type": "library",
+      "name": "clap_derive",
+      "version": "4.6.9",
+      "purl": "pkg:cargo/clap_derive@4.6.9",
+      "licenses": [
+        {
+          "expression": "MIT OR Apache-2.0"
+        }
+      ],
+      "supplier": {
+        "name": "NOASSERTION"
+      }
+    },
+    {
+      "type": "library",
+      "name": "clap_lex",
+      "version": "1.1.2",
+      "purl": "pkg:cargo/clap_lex@1.1.2",
+      "licenses": [
+        {
+          "expression": "MIT OR Apache-2.0"
+        }
+      ],
+      "supplier": {
+        "name": "NOASSERTION"
+      }
+    },
+    {
+      "type": "library",
+      "name": "cmov",
+      "version": "0.5.4",
+      "purl": "pkg:cargo/cmov@0.5.4",
+      "licenses": [
+        {
+          "expression": "Apache-2.0 OR MIT"
+        }
+      ],
+      "supplier": {
+        "name": "NOASSERTION"
+      }
+    },
+    {
+      "type": "library",
+      "name": "colorchoice",
+      "version": "1.0.6",
+      "purl": "pkg:cargo/colorchoice@1.0.6",
+      "licenses": [
+        {
+          "expression": "MIT OR Apache-2.0"
+        }
+      ],
+      "supplier": {
+        "name": "NOASSERTION"
+      }
+    },
+    {
+      "type": "library",
+      "name": "comrak",
+      "version": "1.4.0",
+      "purl": "pkg:cargo/comrak@1.4.0",
+      "licenses": [
+        {
+          "expression": "BSD-2-Clause"
+        }
+      ],
+      "supplier": {
+        "name": "NOASSERTION"
+      }
+    },
+    {
+      "type": "library",
+      "name": "constant_time_eq",
+      "version": "0.6.2",
+      "purl": "pkg:cargo/constant_time_eq@0.6.2",
+      "licenses": [
+        {
+          "expression": "CC0-1.0 OR MIT-0 OR Apache-2.0"
+        }
+      ],
+      "supplier": {
+        "name": "NOASSERTION"
+      }
+    },
+    {
+      "type": "library",
+      "name": "cpufeatures",
+      "version": "0.3.2",
+      "purl": "pkg:cargo/cpufeatures@0.3.2",
+      "licenses": [
+        {
+          "expression": "MIT OR Apache-2.0"
+        }
+      ],
+      "supplier": {
+        "name": "NOASSERTION"
+      }
+    },
+    {
+      "type": "library",
+      "name": "crossbeam-deque",
+      "version": "0.8.8",
+      "purl": "pkg:cargo/crossbeam-deque@0.8.8",
+      "licenses": [
+        {
+          "expression": "MIT OR Apache-2.0"
+        }
+      ],
+      "supplier": {
+        "name": "NOASSERTION"
+      }
+    },
+    {
+      "type": "library",
+      "name": "crossbeam-epoch",
+      "version": "0.9.21",
+      "purl": "pkg:cargo/crossbeam-epoch@0.9.21",
+      "licenses": [
+        {
+          "expression": "MIT OR Apache-2.0"
+        }
+      ],
+      "supplier": {
+        "name": "NOASSERTION"
+      }
+    },
+    {
+      "type": "library",
+      "name": "crossbeam-utils",
+      "version": "0.8.23",
+      "purl": "pkg:cargo/crossbeam-utils@0.8.23",
+      "licenses": [
+        {
+          "expression": "MIT OR Apache-2.0"
+        }
+      ],
+      "supplier": {
+        "name": "NOASSERTION"
+      }
+    },
+    {
+      "type": "library",
+      "name": "crypto-common",
+      "version": "0.2.2",
+      "purl": "pkg:cargo/crypto-common@0.2.2",
+      "licenses": [
+        {
+          "expression": "MIT OR Apache-2.0"
+        }
+      ],
+      "supplier": {
+        "name": "NOASSERTION"
+      }
+    },
+    {
+      "type": "library",
+      "name": "ctutils",
+      "version": "0.4.9",
+      "purl": "pkg:cargo/ctutils@0.4.9",
+      "licenses": [
+        {
+          "expression": "Apache-2.0 OR MIT"
+        }
+      ],
+      "supplier": {
+        "name": "NOASSERTION"
+      }
+    },
+    {
+      "type": "library",
+      "name": "curve25519-dalek",
+      "version": "5.1.0",
+      "purl": "pkg:cargo/curve25519-dalek@5.1.0",
+      "licenses": [
+        {
+          "expression": "BSD-3-Clause"
+        }
+      ],
+      "supplier": {
+        "name": "NOASSERTION"
+      }
+    },
+    {
+      "type": "library",
+      "name": "curve25519-dalek-derive",
+      "version": "0.1.1",
+      "purl": "pkg:cargo/curve25519-dalek-derive@0.1.1",
+      "licenses": [
+        {
+          "expression": "MIT/Apache-2.0"
+        }
+      ],
+      "supplier": {
+        "name": "NOASSERTION"
+      }
+    },
+    {
+      "type": "library",
+      "name": "digest",
+      "version": "0.11.3",
+      "purl": "pkg:cargo/digest@0.11.3",
+      "licenses": [
+        {
+          "expression": "MIT OR Apache-2.0"
+        }
+      ],
+      "supplier": {
+        "name": "NOASSERTION"
+      }
+    },
+    {
+      "type": "library",
+      "name": "ed25519",
+      "version": "3.0.0",
+      "purl": "pkg:cargo/ed25519@3.0.0",
+      "licenses": [
+        {
+          "expression": "Apache-2.0 OR MIT"
+        }
+      ],
+      "supplier": {
+        "name": "NOASSERTION"
+      }
+    },
+    {
+      "type": "library",
+      "name": "ed25519-dalek",
+      "version": "3.0.0",
+      "purl": "pkg:cargo/ed25519-dalek@3.0.0",
+      "licenses": [
+        {
+          "expression": "BSD-3-Clause"
+        }
+      ],
+      "supplier": {
+        "name": "NOASSERTION"
+      }
+    },
+    {
+      "type": "library",
+      "name": "entities",
+      "version": "1.0.1",
+      "purl": "pkg:cargo/entities@1.0.1",
+      "licenses": [
+        {
+          "expression": "MIT"
+        }
+      ],
+      "supplier": {
+        "name": "NOASSERTION"
+      }
+    },
+    {
+      "type": "library",
+      "name": "errno",
+      "version": "0.3.15",
+      "purl": "pkg:cargo/errno@0.3.15",
+      "licenses": [
+        {
+          "expression": "MIT OR Apache-2.0"
+        }
+      ],
+      "supplier": {
+        "name": "NOASSERTION"
+      }
+    },
+    {
+      "type": "library",
+      "name": "fallible-iterator",
+      "version": "0.3.0",
+      "purl": "pkg:cargo/fallible-iterator@0.3.0",
+      "licenses": [
+        {
+          "expression": "MIT/Apache-2.0"
+        }
+      ],
+      "supplier": {
+        "name": "NOASSERTION"
+      }
+    },
+    {
+      "type": "library",
+      "name": "fallible-streaming-iterator",
+      "version": "0.1.9",
+      "purl": "pkg:cargo/fallible-streaming-iterator@0.1.9",
+      "licenses": [
+        {
+          "expression": "MIT/Apache-2.0"
+        }
+      ],
+      "supplier": {
+        "name": "NOASSERTION"
+      }
+    },
+    {
+      "type": "library",
+      "name": "fastrand",
+      "version": "2.5.0",
+      "purl": "pkg:cargo/fastrand@2.5.0",
+      "licenses": [
+        {
+          "expression": "Apache-2.0 OR MIT"
+        }
+      ],
+      "supplier": {
+        "name": "NOASSERTION"
+      }
+    },
+    {
+      "type": "library",
+      "name": "fearless_simd",
+      "version": "1.3.0",
+      "purl": "pkg:cargo/fearless_simd@1.3.0",
+      "licenses": [
+        {
+          "expression": "Apache-2.0 OR MIT"
+        }
+      ],
+      "supplier": {
+        "name": "NOASSERTION"
+      }
+    },
+    {
+      "type": "library",
+      "name": "fearless_simd_macros",
+      "version": "0.1.0",
+      "purl": "pkg:cargo/fearless_simd_macros@0.1.0",
+      "licenses": [
+        {
+          "expression": "Apache-2.0 OR MIT"
+        }
+      ],
+      "supplier": {
+        "name": "NOASSERTION"
+      }
+    },
+    {
+      "type": "library",
+      "name": "fiat-crypto",
+      "version": "0.3.0",
+      "purl": "pkg:cargo/fiat-crypto@0.3.0",
+      "licenses": [
+        {
+          "expression": "MIT OR Apache-2.0 OR BSD-1-Clause"
+        }
+      ],
+      "supplier": {
+        "name": "NOASSERTION"
+      }
+    },
+    {
+      "type": "library",
+      "name": "file-id",
+      "version": "0.2.3",
+      "purl": "pkg:cargo/file-id@0.2.3",
+      "licenses": [
+        {
+          "expression": "MIT OR Apache-2.0"
+        }
+      ],
+      "supplier": {
+        "name": "NOASSERTION"
+      }
+    },
+    {
+      "type": "library",
+      "name": "find-msvc-tools",
+      "version": "0.1.18",
+      "purl": "pkg:cargo/find-msvc-tools@0.1.18",
+      "licenses": [
+        {
+          "expression": "MIT OR Apache-2.0"
+        }
+      ],
+      "supplier": {
+        "name": "NOASSERTION"
+      }
+    },
+    {
+      "type": "library",
+      "name": "finl_unicode",
+      "version": "1.5.1",
+      "purl": "pkg:cargo/finl_unicode@1.5.1",
+      "licenses": [
+        {
+          "expression": "(MIT OR Apache-2.0) AND Unicode-DFS-2016"
+        }
+      ],
+      "supplier": {
+        "name": "NOASSERTION"
+      }
+    },
+    {
+      "type": "library",
+      "name": "fn-agent",
+      "version": "1.1.0",
+      "purl": "pkg:cargo/fn-agent@1.1.0",
+      "licenses": [
+        {
+          "expression": "MIT"
+        }
+      ],
+      "supplier": {
+        "name": "NOASSERTION"
+      }
+    },
+    {
+      "type": "library",
+      "name": "fn-ai",
+      "version": "1.1.0",
+      "purl": "pkg:cargo/fn-ai@1.1.0",
+      "licenses": [
+        {
+          "expression": "MIT"
+        }
+      ],
+      "supplier": {
+        "name": "NOASSERTION"
+      }
+    },
+    {
+      "type": "library",
+      "name": "fn-cli",
+      "version": "1.1.0",
+      "purl": "pkg:cargo/fn-cli@1.1.0",
+      "licenses": [
+        {
+          "expression": "MIT"
+        }
+      ],
+      "supplier": {
+        "name": "NOASSERTION"
+      }
+    },
+    {
+      "type": "library",
+      "name": "fn-core",
+      "version": "1.1.0",
+      "purl": "pkg:cargo/fn-core@1.1.0",
+      "licenses": [
+        {
+          "expression": "MIT"
+        }
+      ],
+      "supplier": {
+        "name": "NOASSERTION"
+      }
+    },
+    {
+      "type": "library",
+      "name": "fn-hover",
+      "version": "1.1.0",
+      "purl": "pkg:cargo/fn-hover@1.1.0",
+      "licenses": [
+        {
+          "expression": "MIT"
+        }
+      ],
+      "supplier": {
+        "name": "NOASSERTION"
+      }
+    },
+    {
+      "type": "library",
+      "name": "fn-ipc",
+      "version": "1.1.0",
+      "purl": "pkg:cargo/fn-ipc@1.1.0",
+      "licenses": [
+        {
+          "expression": "MIT"
+        }
+      ],
+      "supplier": {
+        "name": "NOASSERTION"
+      }
+    },
+    {
+      "type": "library",
+      "name": "fn-license",
+      "version": "1.1.0",
+      "purl": "pkg:cargo/fn-license@1.1.0",
+      "licenses": [
+        {
+          "expression": "MIT"
+        }
+      ],
+      "supplier": {
+        "name": "NOASSERTION"
+      }
+    },
+    {
+      "type": "library",
+      "name": "fn-shell-win",
+      "version": "1.1.0",
+      "purl": "pkg:cargo/fn-shell-win@1.1.0",
+      "licenses": [
+        {
+          "expression": "MIT"
+        }
+      ],
+      "supplier": {
+        "name": "NOASSERTION"
+      }
+    },
+    {
+      "type": "library",
+      "name": "fn-store",
+      "version": "1.1.0",
+      "purl": "pkg:cargo/fn-store@1.1.0",
+      "licenses": [
+        {
+          "expression": "MIT"
+        }
+      ],
+      "supplier": {
+        "name": "NOASSERTION"
+      }
+    },
+    {
+      "type": "library",
+      "name": "fn-sync",
+      "version": "1.1.0",
+      "purl": "pkg:cargo/fn-sync@1.1.0",
+      "licenses": [
+        {
+          "expression": "MIT"
+        }
+      ],
+      "supplier": {
+        "name": "NOASSERTION"
+      }
+    },
+    {
+      "type": "library",
+      "name": "fn-watch",
+      "version": "1.1.0",
+      "purl": "pkg:cargo/fn-watch@1.1.0",
+      "licenses": [
+        {
+          "expression": "MIT"
+        }
+      ],
+      "supplier": {
+        "name": "NOASSERTION"
+      }
+    },
+    {
+      "type": "library",
+      "name": "foldhash",
+      "version": "0.2.0",
+      "purl": "pkg:cargo/foldhash@0.2.0",
+      "licenses": [
+        {
+          "expression": "Zlib"
+        }
+      ],
+      "supplier": {
+        "name": "NOASSERTION"
+      }
+    },
+    {
+      "type": "library",
+      "name": "futures-core",
+      "version": "0.3.34",
+      "purl": "pkg:cargo/futures-core@0.3.34",
+      "licenses": [
+        {
+          "expression": "MIT OR Apache-2.0"
+        }
+      ],
+      "supplier": {
+        "name": "NOASSERTION"
+      }
+    },
+    {
+      "type": "library",
+      "name": "futures-task",
+      "version": "0.3.34",
+      "purl": "pkg:cargo/futures-task@0.3.34",
+      "licenses": [
+        {
+          "expression": "MIT OR Apache-2.0"
+        }
+      ],
+      "supplier": {
+        "name": "NOASSERTION"
+      }
+    },
+    {
+      "type": "library",
+      "name": "futures-util",
+      "version": "0.3.34",
+      "purl": "pkg:cargo/futures-util@0.3.34",
+      "licenses": [
+        {
+          "expression": "MIT OR Apache-2.0"
+        }
+      ],
+      "supplier": {
+        "name": "NOASSERTION"
+      }
+    },
+    {
+      "type": "library",
+      "name": "getrandom",
+      "version": "0.4.4",
+      "purl": "pkg:cargo/getrandom@0.4.4",
+      "licenses": [
+        {
+          "expression": "MIT OR Apache-2.0"
+        }
+      ],
+      "supplier": {
+        "name": "NOASSERTION"
+      }
+    },
+    {
+      "type": "library",
+      "name": "globset",
+      "version": "0.4.22",
+      "purl": "pkg:cargo/globset@0.4.22",
+      "licenses": [
+        {
+          "expression": "Unlicense OR MIT"
+        }
+      ],
+      "supplier": {
+        "name": "NOASSERTION"
+      }
+    },
+    {
+      "type": "library",
+      "name": "hashbrown",
+      "version": "0.17.2",
+      "purl": "pkg:cargo/hashbrown@0.17.2",
+      "licenses": [
+        {
+          "expression": "MIT OR Apache-2.0"
+        }
+      ],
+      "supplier": {
+        "name": "NOASSERTION"
+      }
+    },
+    {
+      "type": "library",
+      "name": "hashlink",
+      "version": "0.12.3",
+      "purl": "pkg:cargo/hashlink@0.12.3",
+      "licenses": [
+        {
+          "expression": "MIT OR Apache-2.0"
+        }
+      ],
+      "supplier": {
+        "name": "NOASSERTION"
+      }
+    },
+    {
+      "type": "library",
+      "name": "heck",
+      "version": "0.5.0",
+      "purl": "pkg:cargo/heck@0.5.0",
+      "licenses": [
+        {
+          "expression": "MIT OR Apache-2.0"
+        }
+      ],
+      "supplier": {
+        "name": "NOASSERTION"
+      }
+    },
+    {
+      "type": "library",
+      "name": "hybrid-array",
+      "version": "0.4.16",
+      "purl": "pkg:cargo/hybrid-array@0.4.16",
+      "licenses": [
+        {
+          "expression": "MIT OR Apache-2.0"
+        }
+      ],
+      "supplier": {
+        "name": "NOASSERTION"
+      }
+    },
+    {
+      "type": "library",
+      "name": "ignore",
+      "version": "0.4.35",
+      "purl": "pkg:cargo/ignore@0.4.35",
+      "licenses": [
+        {
+          "expression": "Unlicense OR MIT"
+        }
+      ],
+      "supplier": {
+        "name": "NOASSERTION"
+      }
+    },
+    {
+      "type": "library",
+      "name": "inotify",
+      "version": "0.11.5",
+      "purl": "pkg:cargo/inotify@0.11.5",
+      "licenses": [
+        {
+          "expression": "ISC"
+        }
+      ],
+      "supplier": {
+        "name": "NOASSERTION"
+      }
+    },
+    {
+      "type": "library",
+      "name": "inotify-sys",
+      "version": "0.1.8",
+      "purl": "pkg:cargo/inotify-sys@0.1.8",
+      "licenses": [
+        {
+          "expression": "ISC"
+        }
+      ],
+      "supplier": {
+        "name": "NOASSERTION"
+      }
+    },
+    {
+      "type": "library",
+      "name": "inout",
+      "version": "0.2.6",
+      "purl": "pkg:cargo/inout@0.2.6",
+      "licenses": [
+        {
+          "expression": "MIT OR Apache-2.0"
+        }
+      ],
+      "supplier": {
+        "name": "NOASSERTION"
+      }
+    },
+    {
+      "type": "library",
+      "name": "is_terminal_polyfill",
+      "version": "1.70.2",
+      "purl": "pkg:cargo/is_terminal_polyfill@1.70.2",
+      "licenses": [
+        {
+          "expression": "MIT OR Apache-2.0"
+        }
+      ],
+      "supplier": {
+        "name": "NOASSERTION"
+      }
+    },
+    {
+      "type": "library",
+      "name": "itoa",
+      "version": "1.0.19",
+      "purl": "pkg:cargo/itoa@1.0.19",
+      "licenses": [
+        {
+          "expression": "MIT OR Apache-2.0"
+        }
+      ],
+      "supplier": {
+        "name": "NOASSERTION"
+      }
+    },
+    {
+      "type": "library",
+      "name": "js-sys",
+      "version": "0.3.107",
+      "purl": "pkg:cargo/js-sys@0.3.107",
+      "licenses": [
+        {
+          "expression": "MIT OR Apache-2.0"
+        }
+      ],
+      "supplier": {
+        "name": "NOASSERTION"
+      }
+    },
+    {
+      "type": "library",
+      "name": "kqueue",
+      "version": "1.2.1",
+      "purl": "pkg:cargo/kqueue@1.2.1",
+      "licenses": [
+        {
+          "expression": "MIT"
+        }
+      ],
+      "supplier": {
+        "name": "NOASSERTION"
+      }
+    },
+    {
+      "type": "library",
+      "name": "kqueue-sys",
+      "version": "1.1.2",
+      "purl": "pkg:cargo/kqueue-sys@1.1.2",
+      "licenses": [
+        {
+          "expression": "MIT"
+        }
+      ],
+      "supplier": {
+        "name": "NOASSERTION"
+      }
+    },
+    {
+      "type": "library",
+      "name": "lazy_static",
+      "version": "1.5.1",
+      "purl": "pkg:cargo/lazy_static@1.5.1",
+      "licenses": [
+        {
+          "expression": "MIT OR Apache-2.0"
+        }
+      ],
+      "supplier": {
+        "name": "NOASSERTION"
+      }
+    },
+    {
+      "type": "library",
+      "name": "libc",
+      "version": "0.2.192",
+      "purl": "pkg:cargo/libc@0.2.192",
+      "licenses": [
+        {
+          "expression": "MIT OR Apache-2.0"
+        }
+      ],
+      "supplier": {
+        "name": "NOASSERTION"
+      }
+    },
+    {
+      "type": "library",
+      "name": "libsqlite3-sys",
+      "version": "0.41.0",
+      "purl": "pkg:cargo/libsqlite3-sys@0.41.0",
+      "licenses": [
+        {
+          "expression": "MIT"
+        }
+      ],
+      "supplier": {
+        "name": "NOASSERTION"
+      }
+    },
+    {
+      "type": "library",
+      "name": "linux-raw-sys",
+      "version": "0.12.1",
+      "purl": "pkg:cargo/linux-raw-sys@0.12.1",
+      "licenses": [
+        {
+          "expression": "Apache-2.0 WITH LLVM-exception OR Apache-2.0 OR MIT"
+        }
+      ],
+      "supplier": {
+        "name": "NOASSERTION"
+      }
+    },
+    {
+      "type": "library",
+      "name": "log",
+      "version": "0.4.35",
+      "purl": "pkg:cargo/log@0.4.35",
+      "licenses": [
+        {
+          "expression": "MIT OR Apache-2.0"
+        }
+      ],
+      "supplier": {
+        "name": "NOASSERTION"
+      }
+    },
+    {
+      "type": "library",
+      "name": "matchers",
+      "version": "0.2.0",
+      "purl": "pkg:cargo/matchers@0.2.0",
+      "licenses": [
+        {
+          "expression": "MIT"
+        }
+      ],
+      "supplier": {
+        "name": "NOASSERTION"
+      }
+    },
+    {
+      "type": "library",
+      "name": "memchr",
+      "version": "2.8.4",
+      "purl": "pkg:cargo/memchr@2.8.4",
+      "licenses": [
+        {
+          "expression": "Unlicense OR MIT"
+        }
+      ],
+      "supplier": {
+        "name": "NOASSERTION"
+      }
+    },
+    {
+      "type": "library",
+      "name": "memchr-n",
+      "version": "0.1.10",
+      "purl": "pkg:cargo/memchr-n@0.1.10",
+      "licenses": [
+        {
+          "expression": "MIT OR Apache-2.0"
+        }
+      ],
+      "supplier": {
+        "name": "NOASSERTION"
+      }
+    },
+    {
+      "type": "library",
+      "name": "mio",
+      "version": "1.2.6",
+      "purl": "pkg:cargo/mio@1.2.6",
+      "licenses": [
+        {
+          "expression": "MIT"
+        }
+      ],
+      "supplier": {
+        "name": "NOASSERTION"
+      }
+    },
+    {
+      "type": "library",
+      "name": "notify",
+      "version": "9.0.1",
+      "purl": "pkg:cargo/notify@9.0.1",
+      "licenses": [
+        {
+          "expression": "CC0-1.0"
+        }
+      ],
+      "supplier": {
+        "name": "NOASSERTION"
+      }
+    },
+    {
+      "type": "library",
+      "name": "notify-debouncer-full",
+      "version": "0.8.0",
+      "purl": "pkg:cargo/notify-debouncer-full@0.8.0",
+      "licenses": [
+        {
+          "expression": "MIT OR Apache-2.0"
+        }
+      ],
+      "supplier": {
+        "name": "NOASSERTION"
+      }
+    },
+    {
+      "type": "library",
+      "name": "notify-types",
+      "version": "2.3.1",
+      "purl": "pkg:cargo/notify-types@2.3.1",
+      "licenses": [
+        {
+          "expression": "MIT OR Apache-2.0"
+        }
+      ],
+      "supplier": {
+        "name": "NOASSERTION"
+      }
+    },
+    {
+      "type": "library",
+      "name": "nu-ansi-term",
+      "version": "0.50.3",
+      "purl": "pkg:cargo/nu-ansi-term@0.50.3",
+      "licenses": [
+        {
+          "expression": "MIT"
+        }
+      ],
+      "supplier": {
+        "name": "NOASSERTION"
+      }
+    },
+    {
+      "type": "library",
+      "name": "objc2-core-foundation",
+      "version": "0.3.2",
+      "purl": "pkg:cargo/objc2-core-foundation@0.3.2",
+      "licenses": [
+        {
+          "expression": "Zlib OR Apache-2.0 OR MIT"
+        }
+      ],
+      "supplier": {
+        "name": "NOASSERTION"
+      }
+    },
+    {
+      "type": "library",
+      "name": "objc2-core-services",
+      "version": "0.3.2",
+      "purl": "pkg:cargo/objc2-core-services@0.3.2",
+      "licenses": [
+        {
+          "expression": "Zlib OR Apache-2.0 OR MIT"
+        }
+      ],
+      "supplier": {
+        "name": "NOASSERTION"
+      }
+    },
+    {
+      "type": "library",
+      "name": "once_cell",
+      "version": "1.21.4",
+      "purl": "pkg:cargo/once_cell@1.21.4",
+      "licenses": [
+        {
+          "expression": "MIT OR Apache-2.0"
+        }
+      ],
+      "supplier": {
+        "name": "NOASSERTION"
+      }
+    },
+    {
+      "type": "library",
+      "name": "once_cell_polyfill",
+      "version": "1.70.2",
+      "purl": "pkg:cargo/once_cell_polyfill@1.70.2",
+      "licenses": [
+        {
+          "expression": "MIT OR Apache-2.0"
+        }
+      ],
+      "supplier": {
+        "name": "NOASSERTION"
+      }
+    },
+    {
+      "type": "library",
+      "name": "password-hash",
+      "version": "0.6.1",
+      "purl": "pkg:cargo/password-hash@0.6.1",
+      "licenses": [
+        {
+          "expression": "MIT OR Apache-2.0"
+        }
+      ],
+      "supplier": {
+        "name": "NOASSERTION"
+      }
+    },
+    {
+      "type": "library",
+      "name": "phc",
+      "version": "0.6.1",
+      "purl": "pkg:cargo/phc@0.6.1",
+      "licenses": [
+        {
+          "expression": "Apache-2.0 OR MIT"
+        }
+      ],
+      "supplier": {
+        "name": "NOASSERTION"
+      }
+    },
+    {
+      "type": "library",
+      "name": "phf",
+      "version": "0.14.0",
+      "purl": "pkg:cargo/phf@0.14.0",
+      "licenses": [
+        {
+          "expression": "MIT"
+        }
+      ],
+      "supplier": {
+        "name": "NOASSERTION"
+      }
+    },
+    {
+      "type": "library",
+      "name": "phf_codegen",
+      "version": "0.14.0",
+      "purl": "pkg:cargo/phf_codegen@0.14.0",
+      "licenses": [
+        {
+          "expression": "MIT"
+        }
+      ],
+      "supplier": {
+        "name": "NOASSERTION"
+      }
+    },
+    {
+      "type": "library",
+      "name": "phf_generator",
+      "version": "0.14.0",
+      "purl": "pkg:cargo/phf_generator@0.14.0",
+      "licenses": [
+        {
+          "expression": "MIT"
+        }
+      ],
+      "supplier": {
+        "name": "NOASSERTION"
+      }
+    },
+    {
+      "type": "library",
+      "name": "phf_shared",
+      "version": "0.14.0",
+      "purl": "pkg:cargo/phf_shared@0.14.0",
+      "licenses": [
+        {
+          "expression": "MIT"
+        }
+      ],
+      "supplier": {
+        "name": "NOASSERTION"
+      }
+    },
+    {
+      "type": "library",
+      "name": "pin-project-lite",
+      "version": "0.2.19",
+      "purl": "pkg:cargo/pin-project-lite@0.2.19",
+      "licenses": [
+        {
+          "expression": "Apache-2.0 OR MIT"
+        }
+      ],
+      "supplier": {
+        "name": "NOASSERTION"
+      }
+    },
+    {
+      "type": "library",
+      "name": "pkg-config",
+      "version": "0.3.34",
+      "purl": "pkg:cargo/pkg-config@0.3.34",
+      "licenses": [
+        {
+          "expression": "MIT OR Apache-2.0"
+        }
+      ],
+      "supplier": {
+        "name": "NOASSERTION"
+      }
+    },
+    {
+      "type": "library",
+      "name": "poly1305",
+      "version": "0.9.1",
+      "purl": "pkg:cargo/poly1305@0.9.1",
+      "licenses": [
+        {
+          "expression": "Apache-2.0 OR MIT"
+        }
+      ],
+      "supplier": {
+        "name": "NOASSERTION"
+      }
+    },
+    {
+      "type": "library",
+      "name": "proc-macro2",
+      "version": "1.0.107",
+      "purl": "pkg:cargo/proc-macro2@1.0.107",
+      "licenses": [
+        {
+          "expression": "MIT OR Apache-2.0"
+        }
+      ],
+      "supplier": {
+        "name": "NOASSERTION"
+      }
+    },
+    {
+      "type": "library",
+      "name": "quote",
+      "version": "1.0.47",
+      "purl": "pkg:cargo/quote@1.0.47",
+      "licenses": [
+        {
+          "expression": "MIT OR Apache-2.0"
+        }
+      ],
+      "supplier": {
+        "name": "NOASSERTION"
+      }
+    },
+    {
+      "type": "library",
+      "name": "r-efi",
+      "version": "7.2.0",
+      "purl": "pkg:cargo/r-efi@7.2.0",
+      "licenses": [
+        {
+          "expression": "MIT OR Apache-2.0 OR LGPL-2.1-or-later"
+        }
+      ],
+      "supplier": {
+        "name": "NOASSERTION"
+      }
+    },
+    {
+      "type": "library",
+      "name": "rand_core",
+      "version": "0.10.1",
+      "purl": "pkg:cargo/rand_core@0.10.1",
+      "licenses": [
+        {
+          "expression": "MIT OR Apache-2.0"
+        }
+      ],
+      "supplier": {
+        "name": "NOASSERTION"
+      }
+    },
+    {
+      "type": "library",
+      "name": "regex-automata",
+      "version": "0.4.19",
+      "purl": "pkg:cargo/regex-automata@0.4.19",
+      "licenses": [
+        {
+          "expression": "MIT OR Apache-2.0"
+        }
+      ],
+      "supplier": {
+        "name": "NOASSERTION"
+      }
+    },
+    {
+      "type": "library",
+      "name": "regex-syntax",
+      "version": "0.8.12",
+      "purl": "pkg:cargo/regex-syntax@0.8.12",
+      "licenses": [
+        {
+          "expression": "MIT OR Apache-2.0"
+        }
+      ],
+      "supplier": {
+        "name": "NOASSERTION"
+      }
+    },
+    {
+      "type": "library",
+      "name": "rsqlite-vfs",
+      "version": "0.2.0",
+      "purl": "pkg:cargo/rsqlite-vfs@0.2.0",
+      "licenses": [
+        {
+          "expression": "MIT"
+        }
+      ],
+      "supplier": {
+        "name": "NOASSERTION"
+      }
+    },
+    {
+      "type": "library",
+      "name": "rusqlite",
+      "version": "0.44.0",
+      "purl": "pkg:cargo/rusqlite@0.44.0",
+      "licenses": [
+        {
+          "expression": "MIT"
+        }
+      ],
+      "supplier": {
+        "name": "NOASSERTION"
+      }
+    },
+    {
+      "type": "library",
+      "name": "rustc-hash",
+      "version": "2.1.5",
+      "purl": "pkg:cargo/rustc-hash@2.1.5",
+      "licenses": [
+        {
+          "expression": "Apache-2.0 OR MIT"
+        }
+      ],
+      "supplier": {
+        "name": "NOASSERTION"
+      }
+    },
+    {
+      "type": "library",
+      "name": "rustc_version",
+      "version": "0.4.1",
+      "purl": "pkg:cargo/rustc_version@0.4.1",
+      "licenses": [
+        {
+          "expression": "MIT OR Apache-2.0"
+        }
+      ],
+      "supplier": {
+        "name": "NOASSERTION"
+      }
+    },
+    {
+      "type": "library",
+      "name": "rustix",
+      "version": "1.1.6",
+      "purl": "pkg:cargo/rustix@1.1.6",
+      "licenses": [
+        {
+          "expression": "Apache-2.0 WITH LLVM-exception OR Apache-2.0 OR MIT"
+        }
+      ],
+      "supplier": {
+        "name": "NOASSERTION"
+      }
+    },
+    {
+      "type": "library",
+      "name": "rustversion",
+      "version": "1.0.23",
+      "purl": "pkg:cargo/rustversion@1.0.23",
+      "licenses": [
+        {
+          "expression": "MIT OR Apache-2.0"
+        }
+      ],
+      "supplier": {
+        "name": "NOASSERTION"
+      }
+    },
+    {
+      "type": "library",
+      "name": "same-file",
+      "version": "1.0.6",
+      "purl": "pkg:cargo/same-file@1.0.6",
+      "licenses": [
+        {
+          "expression": "Unlicense/MIT"
+        }
+      ],
+      "supplier": {
+        "name": "NOASSERTION"
+      }
+    },
+    {
+      "type": "library",
+      "name": "semver",
+      "version": "1.0.28",
+      "purl": "pkg:cargo/semver@1.0.28",
+      "licenses": [
+        {
+          "expression": "MIT OR Apache-2.0"
+        }
+      ],
+      "supplier": {
+        "name": "NOASSERTION"
+      }
+    },
+    {
+      "type": "library",
+      "name": "serde",
+      "version": "1.0.230",
+      "purl": "pkg:cargo/serde@1.0.230",
+      "licenses": [
+        {
+          "expression": "MIT OR Apache-2.0"
+        }
+      ],
+      "supplier": {
+        "name": "NOASSERTION"
+      }
+    },
+    {
+      "type": "library",
+      "name": "serde_core",
+      "version": "1.0.230",
+      "purl": "pkg:cargo/serde_core@1.0.230",
+      "licenses": [
+        {
+          "expression": "MIT OR Apache-2.0"
+        }
+      ],
+      "supplier": {
+        "name": "NOASSERTION"
+      }
+    },
+    {
+      "type": "library",
+      "name": "serde_derive",
+      "version": "1.0.230",
+      "purl": "pkg:cargo/serde_derive@1.0.230",
+      "licenses": [
+        {
+          "expression": "MIT OR Apache-2.0"
+        }
+      ],
+      "supplier": {
+        "name": "NOASSERTION"
+      }
+    },
+    {
+      "type": "library",
+      "name": "serde_json",
+      "version": "1.0.157",
+      "purl": "pkg:cargo/serde_json@1.0.157",
+      "licenses": [
+        {
+          "expression": "MIT OR Apache-2.0"
+        }
+      ],
+      "supplier": {
+        "name": "NOASSERTION"
+      }
+    },
+    {
+      "type": "library",
+      "name": "sha2",
+      "version": "0.11.3",
+      "purl": "pkg:cargo/sha2@0.11.3",
+      "licenses": [
+        {
+          "expression": "MIT OR Apache-2.0"
+        }
+      ],
+      "supplier": {
+        "name": "NOASSERTION"
+      }
+    },
+    {
+      "type": "library",
+      "name": "sharded-slab",
+      "version": "0.1.7",
+      "purl": "pkg:cargo/sharded-slab@0.1.7",
+      "licenses": [
+        {
+          "expression": "MIT"
+        }
+      ],
+      "supplier": {
+        "name": "NOASSERTION"
+      }
+    },
+    {
+      "type": "library",
+      "name": "shlex",
+      "version": "2.0.1",
+      "purl": "pkg:cargo/shlex@2.0.1",
+      "licenses": [
+        {
+          "expression": "MIT OR Apache-2.0"
+        }
+      ],
+      "supplier": {
+        "name": "NOASSERTION"
+      }
+    },
+    {
+      "type": "library",
+      "name": "signature",
+      "version": "3.0.0",
+      "purl": "pkg:cargo/signature@3.0.0",
+      "licenses": [
+        {
+          "expression": "Apache-2.0 OR MIT"
+        }
+      ],
+      "supplier": {
+        "name": "NOASSERTION"
+      }
+    },
+    {
+      "type": "library",
+      "name": "similar",
+      "version": "3.3.0",
+      "purl": "pkg:cargo/similar@3.3.0",
+      "licenses": [
+        {
+          "expression": "Apache-2.0"
+        }
+      ],
+      "supplier": {
+        "name": "NOASSERTION"
+      }
+    },
+    {
+      "type": "library",
+      "name": "siphasher",
+      "version": "1.0.5",
+      "purl": "pkg:cargo/siphasher@1.0.5",
+      "licenses": [
+        {
+          "expression": "MIT OR Apache-2.0"
+        }
+      ],
+      "supplier": {
+        "name": "NOASSERTION"
+      }
+    },
+    {
+      "type": "library",
+      "name": "slab",
+      "version": "0.4.12",
+      "purl": "pkg:cargo/slab@0.4.12",
+      "licenses": [
+        {
+          "expression": "MIT"
+        }
+      ],
+      "supplier": {
+        "name": "NOASSERTION"
+      }
+    },
+    {
+      "type": "library",
+      "name": "smallvec",
+      "version": "1.16.7",
+      "purl": "pkg:cargo/smallvec@1.16.7",
+      "licenses": [
+        {
+          "expression": "MIT OR Apache-2.0"
+        }
+      ],
+      "supplier": {
+        "name": "NOASSERTION"
+      }
+    },
+    {
+      "type": "library",
+      "name": "sqlite-wasm-rs",
+      "version": "0.7.1",
+      "purl": "pkg:cargo/sqlite-wasm-rs@0.7.1",
+      "licenses": [
+        {
+          "expression": "MIT"
+        }
+      ],
+      "supplier": {
+        "name": "NOASSERTION"
+      }
+    },
+    {
+      "type": "library",
+      "name": "strsim",
+      "version": "0.11.1",
+      "purl": "pkg:cargo/strsim@0.11.1",
+      "licenses": [
+        {
+          "expression": "MIT"
+        }
+      ],
+      "supplier": {
+        "name": "NOASSERTION"
+      }
+    },
+    {
+      "type": "library",
+      "name": "subtle",
+      "version": "2.6.1",
+      "purl": "pkg:cargo/subtle@2.6.1",
+      "licenses": [
+        {
+          "expression": "BSD-3-Clause"
+        }
+      ],
+      "supplier": {
+        "name": "NOASSERTION"
+      }
+    },
+    {
+      "type": "library",
+      "name": "syn",
+      "version": "2.0.119",
+      "purl": "pkg:cargo/syn@2.0.119",
+      "licenses": [
+        {
+          "expression": "MIT OR Apache-2.0"
+        }
+      ],
+      "supplier": {
+        "name": "NOASSERTION"
+      }
+    },
+    {
+      "type": "library",
+      "name": "syn",
+      "version": "3.0.10",
+      "purl": "pkg:cargo/syn@3.0.10",
+      "licenses": [
+        {
+          "expression": "MIT OR Apache-2.0"
+        }
+      ],
+      "supplier": {
+        "name": "NOASSERTION"
+      }
+    },
+    {
+      "type": "library",
+      "name": "tempfile",
+      "version": "3.27.0",
+      "purl": "pkg:cargo/tempfile@3.27.0",
+      "licenses": [
+        {
+          "expression": "MIT OR Apache-2.0"
+        }
+      ],
+      "supplier": {
+        "name": "NOASSERTION"
+      }
+    },
+    {
+      "type": "library",
+      "name": "thiserror",
+      "version": "2.0.21",
+      "purl": "pkg:cargo/thiserror@2.0.21",
+      "licenses": [
+        {
+          "expression": "MIT OR Apache-2.0"
+        }
+      ],
+      "supplier": {
+        "name": "NOASSERTION"
+      }
+    },
+    {
+      "type": "library",
+      "name": "thiserror-impl",
+      "version": "2.0.21",
+      "purl": "pkg:cargo/thiserror-impl@2.0.21",
+      "licenses": [
+        {
+          "expression": "MIT OR Apache-2.0"
+        }
+      ],
+      "supplier": {
+        "name": "NOASSERTION"
+      }
+    },
+    {
+      "type": "library",
+      "name": "thread_local",
+      "version": "1.1.10",
+      "purl": "pkg:cargo/thread_local@1.1.10",
+      "licenses": [
+        {
+          "expression": "MIT OR Apache-2.0"
+        }
+      ],
+      "supplier": {
+        "name": "NOASSERTION"
+      }
+    },
+    {
+      "type": "library",
+      "name": "tinyvec",
+      "version": "1.13.3",
+      "purl": "pkg:cargo/tinyvec@1.13.3",
+      "licenses": [
+        {
+          "expression": "Zlib OR Apache-2.0 OR MIT"
+        }
+      ],
+      "supplier": {
+        "name": "NOASSERTION"
+      }
+    },
+    {
+      "type": "library",
+      "name": "tracing",
+      "version": "0.1.45",
+      "purl": "pkg:cargo/tracing@0.1.45",
+      "licenses": [
+        {
+          "expression": "MIT"
+        }
+      ],
+      "supplier": {
+        "name": "NOASSERTION"
+      }
+    },
+    {
+      "type": "library",
+      "name": "tracing-attributes",
+      "version": "0.1.32",
+      "purl": "pkg:cargo/tracing-attributes@0.1.32",
+      "licenses": [
+        {
+          "expression": "MIT"
+        }
+      ],
+      "supplier": {
+        "name": "NOASSERTION"
+      }
+    },
+    {
+      "type": "library",
+      "name": "tracing-core",
+      "version": "0.1.37",
+      "purl": "pkg:cargo/tracing-core@0.1.37",
+      "licenses": [
+        {
+          "expression": "MIT"
+        }
+      ],
+      "supplier": {
+        "name": "NOASSERTION"
+      }
+    },
+    {
+      "type": "library",
+      "name": "tracing-log",
+      "version": "0.2.0",
+      "purl": "pkg:cargo/tracing-log@0.2.0",
+      "licenses": [
+        {
+          "expression": "MIT"
+        }
+      ],
+      "supplier": {
+        "name": "NOASSERTION"
+      }
+    },
+    {
+      "type": "library",
+      "name": "tracing-subscriber",
+      "version": "0.3.24",
+      "purl": "pkg:cargo/tracing-subscriber@0.3.24",
+      "licenses": [
+        {
+          "expression": "MIT"
+        }
+      ],
+      "supplier": {
+        "name": "NOASSERTION"
+      }
+    },
+    {
+      "type": "library",
+      "name": "typed-arena",
+      "version": "2.0.2",
+      "purl": "pkg:cargo/typed-arena@2.0.2",
+      "licenses": [
+        {
+          "expression": "MIT"
+        }
+      ],
+      "supplier": {
+        "name": "NOASSERTION"
+      }
+    },
+    {
+      "type": "library",
+      "name": "typenum",
+      "version": "1.20.1",
+      "purl": "pkg:cargo/typenum@1.20.1",
+      "licenses": [
+        {
+          "expression": "MIT OR Apache-2.0"
+        }
+      ],
+      "supplier": {
+        "name": "NOASSERTION"
+      }
+    },
+    {
+      "type": "library",
+      "name": "unicode-ident",
+      "version": "1.0.27",
+      "purl": "pkg:cargo/unicode-ident@1.0.27",
+      "licenses": [
+        {
+          "expression": "(MIT OR Apache-2.0) AND Unicode-3.0"
+        }
+      ],
+      "supplier": {
+        "name": "NOASSERTION"
+      }
+    },
+    {
+      "type": "library",
+      "name": "unicode-normalization",
+      "version": "0.1.26",
+      "purl": "pkg:cargo/unicode-normalization@0.1.26",
+      "licenses": [
+        {
+          "expression": "(MIT OR Apache-2.0) AND Unicode-3.0"
+        }
+      ],
+      "supplier": {
+        "name": "NOASSERTION"
+      }
+    },
+    {
+      "type": "library",
+      "name": "universal-hash",
+      "version": "0.6.1",
+      "purl": "pkg:cargo/universal-hash@0.6.1",
+      "licenses": [
+        {
+          "expression": "MIT OR Apache-2.0"
+        }
+      ],
+      "supplier": {
+        "name": "NOASSERTION"
+      }
+    },
+    {
+      "type": "library",
+      "name": "utf8parse",
+      "version": "0.2.2",
+      "purl": "pkg:cargo/utf8parse@0.2.2",
+      "licenses": [
+        {
+          "expression": "Apache-2.0 OR MIT"
+        }
+      ],
+      "supplier": {
+        "name": "NOASSERTION"
+      }
+    },
+    {
+      "type": "library",
+      "name": "uuid",
+      "version": "1.29.3",
+      "purl": "pkg:cargo/uuid@1.29.3",
+      "licenses": [
+        {
+          "expression": "Apache-2.0 OR MIT"
+        }
+      ],
+      "supplier": {
+        "name": "NOASSERTION"
+      }
+    },
+    {
+      "type": "library",
+      "name": "valuable",
+      "version": "0.1.1",
+      "purl": "pkg:cargo/valuable@0.1.1",
+      "licenses": [
+        {
+          "expression": "MIT"
+        }
+      ],
+      "supplier": {
+        "name": "NOASSERTION"
+      }
+    },
+    {
+      "type": "library",
+      "name": "vcpkg",
+      "version": "0.2.15",
+      "purl": "pkg:cargo/vcpkg@0.2.15",
+      "licenses": [
+        {
+          "expression": "MIT/Apache-2.0"
+        }
+      ],
+      "supplier": {
+        "name": "NOASSERTION"
+      }
+    },
+    {
+      "type": "library",
+      "name": "walkdir",
+      "version": "2.5.1",
+      "purl": "pkg:cargo/walkdir@2.5.1",
+      "licenses": [
+        {
+          "expression": "Unlicense/MIT"
+        }
+      ],
+      "supplier": {
+        "name": "NOASSERTION"
+      }
+    },
+    {
+      "type": "library",
+      "name": "walkdir",
+      "version": "3.1.1",
+      "purl": "pkg:cargo/walkdir@3.1.1",
+      "licenses": [
+        {
+          "expression": "Unlicense OR MIT"
+        }
+      ],
+      "supplier": {
+        "name": "NOASSERTION"
+      }
+    },
+    {
+      "type": "library",
+      "name": "wasi",
+      "version": "0.11.1+wasi-snapshot-preview1",
+      "purl": "pkg:cargo/wasi@0.11.1+wasi-snapshot-preview1",
+      "licenses": [
+        {
+          "expression": "Apache-2.0 WITH LLVM-exception OR Apache-2.0 OR MIT"
+        }
+      ],
+      "supplier": {
+        "name": "NOASSERTION"
+      }
+    },
+    {
+      "type": "library",
+      "name": "wasm-bindgen",
+      "version": "0.2.130",
+      "purl": "pkg:cargo/wasm-bindgen@0.2.130",
+      "licenses": [
+        {
+          "expression": "MIT OR Apache-2.0"
+        }
+      ],
+      "supplier": {
+        "name": "NOASSERTION"
+      }
+    },
+    {
+      "type": "library",
+      "name": "wasm-bindgen-macro",
+      "version": "0.2.130",
+      "purl": "pkg:cargo/wasm-bindgen-macro@0.2.130",
+      "licenses": [
+        {
+          "expression": "MIT OR Apache-2.0"
+        }
+      ],
+      "supplier": {
+        "name": "NOASSERTION"
+      }
+    },
+    {
+      "type": "library",
+      "name": "wasm-bindgen-macro-support",
+      "version": "0.2.130",
+      "purl": "pkg:cargo/wasm-bindgen-macro-support@0.2.130",
+      "licenses": [
+        {
+          "expression": "MIT OR Apache-2.0"
+        }
+      ],
+      "supplier": {
+        "name": "NOASSERTION"
+      }
+    },
+    {
+      "type": "library",
+      "name": "wasm-bindgen-shared",
+      "version": "0.2.130",
+      "purl": "pkg:cargo/wasm-bindgen-shared@0.2.130",
+      "licenses": [
+        {
+          "expression": "MIT OR Apache-2.0"
+        }
+      ],
+      "supplier": {
+        "name": "NOASSERTION"
+      }
+    },
+    {
+      "type": "library",
+      "name": "winapi-util",
+      "version": "0.1.11",
+      "purl": "pkg:cargo/winapi-util@0.1.11",
+      "licenses": [
+        {
+          "expression": "Unlicense OR MIT"
+        }
+      ],
+      "supplier": {
+        "name": "NOASSERTION"
+      }
+    },
+    {
+      "type": "library",
+      "name": "windows",
+      "version": "0.101.0",
+      "purl": "pkg:cargo/windows@0.101.0",
+      "licenses": [
+        {
+          "expression": "MIT OR Apache-2.0"
+        }
+      ],
+      "supplier": {
+        "name": "NOASSERTION"
+      }
+    },
+    {
+      "type": "library",
+      "name": "windows-collections",
+      "version": "0.101.0",
+      "purl": "pkg:cargo/windows-collections@0.101.0",
+      "licenses": [
+        {
+          "expression": "MIT OR Apache-2.0"
+        }
+      ],
+      "supplier": {
+        "name": "NOASSERTION"
+      }
+    },
+    {
+      "type": "library",
+      "name": "windows-core",
+      "version": "0.101.0",
+      "purl": "pkg:cargo/windows-core@0.101.0",
+      "licenses": [
+        {
+          "expression": "MIT OR Apache-2.0"
+        }
+      ],
+      "supplier": {
+        "name": "NOASSERTION"
+      }
+    },
+    {
+      "type": "library",
+      "name": "windows-future",
+      "version": "0.101.0",
+      "purl": "pkg:cargo/windows-future@0.101.0",
+      "licenses": [
+        {
+          "expression": "MIT OR Apache-2.0"
+        }
+      ],
+      "supplier": {
+        "name": "NOASSERTION"
+      }
+    },
+    {
+      "type": "library",
+      "name": "windows-implement",
+      "version": "0.101.0",
+      "purl": "pkg:cargo/windows-implement@0.101.0",
+      "licenses": [
+        {
+          "expression": "MIT OR Apache-2.0"
+        }
+      ],
+      "supplier": {
+        "name": "NOASSERTION"
+      }
+    },
+    {
+      "type": "library",
+      "name": "windows-interface",
+      "version": "0.101.0",
+      "purl": "pkg:cargo/windows-interface@0.101.0",
+      "licenses": [
+        {
+          "expression": "MIT OR Apache-2.0"
+        }
+      ],
+      "supplier": {
+        "name": "NOASSERTION"
+      }
+    },
+    {
+      "type": "library",
+      "name": "windows-link",
+      "version": "0.101.0",
+      "purl": "pkg:cargo/windows-link@0.101.0",
+      "licenses": [
+        {
+          "expression": "MIT OR Apache-2.0"
+        }
+      ],
+      "supplier": {
+        "name": "NOASSERTION"
+      }
+    },
+    {
+      "type": "library",
+      "name": "windows-link",
+      "version": "0.2.1",
+      "purl": "pkg:cargo/windows-link@0.2.1",
+      "licenses": [
+        {
+          "expression": "MIT OR Apache-2.0"
+        }
+      ],
+      "supplier": {
+        "name": "NOASSERTION"
+      }
+    },
+    {
+      "type": "library",
+      "name": "windows-numerics",
+      "version": "0.101.0",
+      "purl": "pkg:cargo/windows-numerics@0.101.0",
+      "licenses": [
+        {
+          "expression": "MIT OR Apache-2.0"
+        }
+      ],
+      "supplier": {
+        "name": "NOASSERTION"
+      }
+    },
+    {
+      "type": "library",
+      "name": "windows-reference",
+      "version": "0.101.0",
+      "purl": "pkg:cargo/windows-reference@0.101.0",
+      "licenses": [
+        {
+          "expression": "MIT OR Apache-2.0"
+        }
+      ],
+      "supplier": {
+        "name": "NOASSERTION"
+      }
+    },
+    {
+      "type": "library",
+      "name": "windows-result",
+      "version": "0.101.0",
+      "purl": "pkg:cargo/windows-result@0.101.0",
+      "licenses": [
+        {
+          "expression": "MIT OR Apache-2.0"
+        }
+      ],
+      "supplier": {
+        "name": "NOASSERTION"
+      }
+    },
+    {
+      "type": "library",
+      "name": "windows-strings",
+      "version": "0.101.0",
+      "purl": "pkg:cargo/windows-strings@0.101.0",
+      "licenses": [
+        {
+          "expression": "MIT OR Apache-2.0"
+        }
+      ],
+      "supplier": {
+        "name": "NOASSERTION"
+      }
+    },
+    {
+      "type": "library",
+      "name": "windows-sys",
+      "version": "0.101.0",
+      "purl": "pkg:cargo/windows-sys@0.101.0",
+      "licenses": [
+        {
+          "expression": "MIT OR Apache-2.0"
+        }
+      ],
+      "supplier": {
+        "name": "NOASSERTION"
+      }
+    },
+    {
+      "type": "library",
+      "name": "windows-sys",
+      "version": "0.60.2",
+      "purl": "pkg:cargo/windows-sys@0.60.2",
+      "licenses": [
+        {
+          "expression": "MIT OR Apache-2.0"
+        }
+      ],
+      "supplier": {
+        "name": "NOASSERTION"
+      }
+    },
+    {
+      "type": "library",
+      "name": "windows-sys",
+      "version": "0.61.2",
+      "purl": "pkg:cargo/windows-sys@0.61.2",
+      "licenses": [
+        {
+          "expression": "MIT OR Apache-2.0"
+        }
+      ],
+      "supplier": {
+        "name": "NOASSERTION"
+      }
+    },
+    {
+      "type": "library",
+      "name": "windows-targets",
+      "version": "0.53.5",
+      "purl": "pkg:cargo/windows-targets@0.53.5",
+      "licenses": [
+        {
+          "expression": "MIT OR Apache-2.0"
+        }
+      ],
+      "supplier": {
+        "name": "NOASSERTION"
+      }
+    },
+    {
+      "type": "library",
+      "name": "windows-threading",
+      "version": "0.101.0",
+      "purl": "pkg:cargo/windows-threading@0.101.0",
+      "licenses": [
+        {
+          "expression": "MIT OR Apache-2.0"
+        }
+      ],
+      "supplier": {
+        "name": "NOASSERTION"
+      }
+    },
+    {
+      "type": "library",
+      "name": "windows-time",
+      "version": "0.101.0",
+      "purl": "pkg:cargo/windows-time@0.101.0",
+      "licenses": [
+        {
+          "expression": "MIT OR Apache-2.0"
+        }
+      ],
+      "supplier": {
+        "name": "NOASSERTION"
+      }
+    },
+    {
+      "type": "library",
+      "name": "windows_aarch64_gnullvm",
+      "version": "0.53.1",
+      "purl": "pkg:cargo/windows_aarch64_gnullvm@0.53.1",
+      "licenses": [
+        {
+          "expression": "MIT OR Apache-2.0"
+        }
+      ],
+      "supplier": {
+        "name": "NOASSERTION"
+      }
+    },
+    {
+      "type": "library",
+      "name": "windows_aarch64_msvc",
+      "version": "0.53.1",
+      "purl": "pkg:cargo/windows_aarch64_msvc@0.53.1",
+      "licenses": [
+        {
+          "expression": "MIT OR Apache-2.0"
+        }
+      ],
+      "supplier": {
+        "name": "NOASSERTION"
+      }
+    },
+    {
+      "type": "library",
+      "name": "windows_i686_gnu",
+      "version": "0.53.1",
+      "purl": "pkg:cargo/windows_i686_gnu@0.53.1",
+      "licenses": [
+        {
+          "expression": "MIT OR Apache-2.0"
+        }
+      ],
+      "supplier": {
+        "name": "NOASSERTION"
+      }
+    },
+    {
+      "type": "library",
+      "name": "windows_i686_gnullvm",
+      "version": "0.53.1",
+      "purl": "pkg:cargo/windows_i686_gnullvm@0.53.1",
+      "licenses": [
+        {
+          "expression": "MIT OR Apache-2.0"
+        }
+      ],
+      "supplier": {
+        "name": "NOASSERTION"
+      }
+    },
+    {
+      "type": "library",
+      "name": "windows_i686_msvc",
+      "version": "0.53.1",
+      "purl": "pkg:cargo/windows_i686_msvc@0.53.1",
+      "licenses": [
+        {
+          "expression": "MIT OR Apache-2.0"
+        }
+      ],
+      "supplier": {
+        "name": "NOASSERTION"
+      }
+    },
+    {
+      "type": "library",
+      "name": "windows_x86_64_gnu",
+      "version": "0.53.1",
+      "purl": "pkg:cargo/windows_x86_64_gnu@0.53.1",
+      "licenses": [
+        {
+          "expression": "MIT OR Apache-2.0"
+        }
+      ],
+      "supplier": {
+        "name": "NOASSERTION"
+      }
+    },
+    {
+      "type": "library",
+      "name": "windows_x86_64_gnullvm",
+      "version": "0.53.1",
+      "purl": "pkg:cargo/windows_x86_64_gnullvm@0.53.1",
+      "licenses": [
+        {
+          "expression": "MIT OR Apache-2.0"
+        }
+      ],
+      "supplier": {
+        "name": "NOASSERTION"
+      }
+    },
+    {
+      "type": "library",
+      "name": "windows_x86_64_msvc",
+      "version": "0.53.1",
+      "purl": "pkg:cargo/windows_x86_64_msvc@0.53.1",
+      "licenses": [
+        {
+          "expression": "MIT OR Apache-2.0"
+        }
+      ],
+      "supplier": {
+        "name": "NOASSERTION"
+      }
+    },
+    {
+      "type": "library",
+      "name": "xxhash-rust",
+      "version": "0.8.21",
+      "purl": "pkg:cargo/xxhash-rust@0.8.21",
+      "licenses": [
+        {
+          "expression": "BSL-1.0"
+        }
+      ],
+      "supplier": {
+        "name": "NOASSERTION"
+      }
+    },
+    {
+      "type": "library",
+      "name": "zeroize",
+      "version": "1.9.2",
+      "purl": "pkg:cargo/zeroize@1.9.2",
+      "licenses": [
+        {
+          "expression": "Apache-2.0 OR MIT"
+        }
+      ],
+      "supplier": {
+        "name": "NOASSERTION"
+      }
+    },
+    {
+      "type": "library",
+      "name": "zeroize_derive",
+      "version": "1.5.0",
+      "purl": "pkg:cargo/zeroize_derive@1.5.0",
+      "licenses": [
+        {
+          "expression": "Apache-2.0 OR MIT"
+        }
+      ],
+      "supplier": {
+        "name": "NOASSERTION"
+      }
+    },
+    {
+      "type": "library",
+      "name": "zmij",
+      "version": "1.0.23",
+      "purl": "pkg:cargo/zmij@1.0.23",
+      "licenses": [
+        {
+          "expression": "MIT"
+        }
+      ],
+      "supplier": {
+        "name": "NOASSERTION"
+      }
+    }
+  ]
+}

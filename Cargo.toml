@@ -1,5 +1,5 @@
 [workspace]
-resolver = "2"
+resolver = "3"
 members = [
     "crates/fn-core",
     "crates/fn-ipc",
@@ -15,41 +15,82 @@ members = [
 ]
 
 [workspace.package]
-version = "1.0.0"
-edition = "2021"
+version = "1.1.0"
+edition = "2024"
 license = "MIT"
-rust-version = "1.78"
+rust-version = "1.91"
+repository = "https://github.com/surjeet-web/foldernote"
 
 [workspace.dependencies]
-serde = { version = "1.0", features = ["derive"] }
-serde_json = "1.0"
-thiserror = "1.0"
-uuid = { version = "1.10", features = ["v4", "serde"] }
-rusqlite = { version = "0.31", features = ["bundled", "modern_sqlite"] }
-similar = "2.5"
-walkdir = "2.5"
-ignore = "0.4"
-notify = "6.1"
-comrak = "0.24"
-clap = { version = "4.5", features = ["derive"] }
-chacha20poly1305 = "0.10"
-argon2 = "0.5"
-ed25519-dalek = { version = "2.1", features = ["rand_core"] }
-sha2 = "0.10"
-base32 = "0.5"
-rand = "0.8"
+# Serialization
+serde = { version = "1.0.230", features = ["derive"] }
+serde_json = "1.0.157"
+# Errors / logging
+thiserror = "2.0.21"
+tracing = "0.1.45"
+# Identity / time
+uuid = { version = "1.29.3", features = ["v4", "serde"] }
+# CLI
+clap = { version = "4.6.10", features = ["derive"] }
+# Storage
+rusqlite = { version = "0.44.0", features = ["bundled", "backup", "cache", "functions"] }
+# Filesystem
+walkdir = "3.1.1"
+ignore = "0.4.35"
+notify = "9.0.1"
+notify-debouncer-full = "0.8.0"
+tempfile = "3.27.0"
+# Text
+similar = "3.3.0"
+comrak = { version = "1.4.0", default-features = false }
+# Cryptography
+chacha20poly1305 = "0.11.0"
+argon2 = { version = "0.6.0", features = ["zeroize"] }
+ed25519-dalek = { version = "3.0.0", features = ["zeroize"] }
+getrandom = "0.4.4"
+zeroize = { version = "1.9.2", features = ["derive"] }
+blake3 = "1.8.9"
+base32 = "1.0.0"
+# Platform
+windows = "0.101.0"
+windows-core = "0.101.0"
+
+# Internal crates
 fn-core = { path = "crates/fn-core" }
 fn-ipc = { path = "crates/fn-ipc" }
-fn-store = { path = "crates/fn-store" }
+fn-store = { path = "crates/fn-store", default-features = false }
 fn-watch = { path = "crates/fn-watch" }
 fn-hover = { path = "crates/fn-hover" }
 fn-license = { path = "crates/fn-license" }
 fn-sync = { path = "crates/fn-sync" }
 fn-ai = { path = "crates/fn-ai" }
 
+[workspace.lints.rust]
+unsafe_op_in_unsafe_fn = "deny"
+unused_qualifications = "warn"
+rust_2018_idioms = { level = "warn", priority = -1 }
+
+[workspace.lints.clippy]
+all = { level = "warn", priority = -1 }
+pedantic = { level = "warn", priority = -1 }
+module_name_repetitions = "allow"
+missing_errors_doc = "allow"
+missing_panics_doc = "allow"
+must_use_candidate = "allow"
+cast_precision_loss = "allow"
+cast_possible_truncation = "allow"
+cast_sign_loss = "allow"
+
 [profile.release]
 opt-level = 3
-lto = true
+lto = "fat"
 codegen-units = 1
-strip = true
+strip = "symbols"
 panic = "abort"
+
+[profile.release.package.fn-agent]
+strip = "symbols"
+
+# Keep debug builds usable while dependencies stay optimized.
+[profile.dev.package."*"]
+opt-level = 2

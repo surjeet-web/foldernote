@@ -45,6 +45,21 @@ mod sys {
         pub bottom: i32,
     }
 
+    #[repr(C)]
+    #[derive(Clone, Copy)]
+    pub struct MONITORINFO {
+        pub cbSize: DWORD,
+        pub rcMonitor: RECT,
+        pub rcWork: RECT,
+        pub dwFlags: DWORD,
+    }
+
+    pub type HMONITOR = isize;
+    pub type DPI_AWARENESS_CONTEXT = isize;
+    pub const MONITOR_DEFAULTTONEAREST: DWORD = 2;
+    pub const DPI_AWARENESS_CONTEXT_PER_MONITOR_AWARE_V2: DPI_AWARENESS_CONTEXT = -4;
+    pub const VK_ESCAPE: i32 = 0x1B;
+
     pub const GA_ROOT: UINT = 2;
     pub const WS_POPUP: DWORD = 0x8000_0000;
     pub const WS_EX_TOPMOST: DWORD = 0x0000_0008;
@@ -62,7 +77,7 @@ mod sys {
     pub const DT_WORDBREAK: UINT = 0x0000_0010;
 
     #[link(name = "user32")]
-    extern "system" {
+    unsafe extern "system" {
         pub fn GetCursorPos(lpPoint: *mut POINT) -> BOOL;
         pub fn WindowFromPoint(point: POINT) -> HWND;
         pub fn GetAncestor(hwnd: HWND, gaFlags: UINT) -> HWND;
@@ -108,10 +123,15 @@ mod sys {
             lprc: *mut RECT,
             format: UINT,
         ) -> i32;
+        pub fn MonitorFromPoint(pt: POINT, dwFlags: DWORD) -> HMONITOR;
+        pub fn GetMonitorInfoW(hMonitor: HMONITOR, lpmi: *mut MONITORINFO) -> BOOL;
+        pub fn GetDpiForWindow(hwnd: HWND) -> UINT;
+        pub fn SetProcessDpiAwarenessContext(value: DPI_AWARENESS_CONTEXT) -> BOOL;
+        pub fn GetAsyncKeyState(vKey: i32) -> i16;
     }
 
     #[link(name = "gdi32")]
-    extern "system" {
+    unsafe extern "system" {
         pub fn CreateSolidBrush(color: COLORREF) -> HBRUSH;
         pub fn DeleteObject(ho: isize) -> BOOL;
         pub fn SetBkMode(hdc: HDC, mode: i32) -> i32;
@@ -139,7 +159,10 @@ fn window_class_name(hwnd: sys::HWND) -> String {
 }
 
 fn is_explorer_class(class: &str) -> bool {
-    matches!(class, "CabinetWClass" | "ExploreWClass" | "Progman" | "WorkerW")
+    matches!(
+        class,
+        "CabinetWClass" | "ExploreWClass" | "Progman" | "WorkerW"
+    )
 }
 
 /// Returns current global pointer position (top-left virtual screen origin).
@@ -150,6 +173,58 @@ pub fn current_cursor_top_left() -> Option<ScreenPoint> {
     } else {
         None
     }
+}
+
+/// Opts this process into Per-Monitor-V2 DPI awareness so the layered Peek Card
+/// and pointer hit-testing use physical pixels on mixed-DPI multi-monitor setups.
+/// Must run once, before any window is created. Returns false on Windows < 10 1703
+/// (the caller then keeps the system's DPI virtualisation).
+pub fn enable_per_monitor_dpi_awareness() -> bool {
+    unsafe {
+        sys::SetProcessDpiAwarenessContext(sys::DPI_AWARENESS_CONTEXT_PER_MONITOR_AWARE_V2) != 0
+    }
+}
+
+/// True while the physical Escape key is down; the agent loop polls this to
+/// dismiss the Peek Card without activating its window.
+pub fn escape_pressed() -> bool {
+    (unsafe { sys::GetAsyncKeyState(sys::VK_ESCAPE) } as u16 & 0x8000) != 0
+}
+
+/// Computes the scaled card rectangle next to `anchor`, flipped/clamped so it
+/// stays inside the work area of the monitor that contains the pointer.
+fn place_card(anchor: ScreenPoint, dpi: u32) -> (i32, i32, i32, i32) {
+    let scale = |v: i32| -> i32 { (i64::from(v) * i64::from(dpi) / 96) as i32 };
+    let width = scale(320).max(160);
+    let height = scale(112).max(56);
+    let gap = scale(14);
+    let mut x = anchor.x + gap;
+    let mut y = anchor.y + gap;
+
+    let hmon = unsafe {
+        sys::MonitorFromPoint(
+            sys::POINT {
+                x: anchor.x,
+                y: anchor.y,
+            },
+            sys::MONITOR_DEFAULTTONEAREST,
+        )
+    };
+    let mut info: sys::MONITORINFO = unsafe { std::mem::zeroed() };
+    info.cbSize = std::mem::size_of::<sys::MONITORINFO>() as u32;
+    if hmon != 0 && unsafe { sys::GetMonitorInfoW(hmon, &mut info) } != 0 {
+        let work = info.rcWork;
+        // Prefer below-right; flip above/left when the card would clip the edge.
+        if x + width > work.right {
+            x = anchor.x - width - gap;
+        }
+        if y + height > work.bottom {
+            y = anchor.y - height - gap;
+        }
+        x = x.clamp(work.left, (work.right - width).max(work.left));
+        y = y.clamp(work.top, (work.bottom - height).max(work.top));
+    }
+    (x, y, width, height)
 }
 
 pub struct WinHoverResolver;
@@ -166,6 +241,104 @@ impl Default for WinHoverResolver {
     }
 }
 
+/// `CLSID_ShellWindows` — the registered Shell windows collection.
+const SHELL_WINDOWS_CLSID: windows::core::GUID =
+    windows::core::GUID::from_u128(0x9ba0_5972_f6a8_11cf_a442_00a0_c90a_8f39);
+
+/// Converts an Explorer `LocationURL` (`file:///C:/Users/...`) into a filesystem path.
+fn file_url_to_path(url: &str) -> Option<PathBuf> {
+    let raw = url.strip_prefix("file://")?;
+    let decoded = percent_decode(raw);
+    if decoded.is_empty() {
+        return None;
+    }
+    if let Some(local) = decoded.strip_prefix('/') {
+        // file:///C:/Users/... -> C:\Users\...
+        Some(PathBuf::from(local.replace('/', "\\")))
+    } else {
+        // file://server/share -> \\server\share
+        let unc = decoded.replace('/', "\\");
+        Some(PathBuf::from(format!("\\\\{unc}")))
+    }
+}
+
+fn percent_decode(input: &str) -> String {
+    let bytes = input.as_bytes();
+    let mut out = Vec::with_capacity(bytes.len());
+    let mut i = 0;
+    while i < bytes.len() {
+        if bytes[i] == b'%' && i + 2 < bytes.len() {
+            let hi = (bytes[i + 1] as char).to_digit(16);
+            let lo = (bytes[i + 2] as char).to_digit(16);
+            if let (Some(hi), Some(lo)) = (hi, lo) {
+                out.push(((hi << 4) | lo) as u8);
+                i += 3;
+                continue;
+            }
+        }
+        out.push(bytes[i]);
+        i += 1;
+    }
+    String::from_utf8_lossy(&out).into_owned()
+}
+
+/// Returns the folder currently open in the Explorer window `root_hwnd`, using
+/// the Shell's `IShellWindows` collection and the browser's `LocationURL`.
+fn active_explorer_folder(root_hwnd: sys::HWND) -> Option<PathBuf> {
+    use windows::Win32::System::Com::{
+        CLSCTX_ALL, COINIT_APARTMENTTHREADED, CoCreateInstance, CoInitializeEx,
+    };
+    use windows::Win32::System::Variant::VARIANT;
+    use windows::Win32::UI::Shell::{IShellWindows, IWebBrowser2, SWC_BROWSER, SWFO_NEEDDISPATCH};
+    use windows::core::Interface;
+    unsafe {
+        // Returns S_FALSE or RPC_E_CHANGED_MODE if COM is already initialised on
+        // this thread; both are harmless for the calls below.
+        let _ = CoInitializeEx(None, COINIT_APARTMENTTHREADED);
+        let shell_windows: IShellWindows =
+            CoCreateInstance(&SHELL_WINDOWS_CLSID, None, CLSCTX_ALL).ok()?;
+        let loc = VARIANT::default();
+        let root = VARIANT::default();
+        let mut out_hwnd = 0i32;
+        let disp = shell_windows
+            .FindWindowSW(&loc, &root, SWC_BROWSER, &mut out_hwnd, SWFO_NEEDDISPATCH)
+            .ok()?;
+        let browser: IWebBrowser2 = disp.cast().ok()?;
+        // Only use the browser if it is the Explorer window under the cursor.
+        let browser_hwnd = browser.HWND().map(|h| h.0).unwrap_or(0);
+        if browser_hwnd != 0 && browser_hwnd != root_hwnd && out_hwnd as isize != root_hwnd {
+            return None;
+        }
+        let url = String::try_from(browser.LocationURL().ok()?).ok()?;
+        file_url_to_path(&url)
+    }
+}
+
+/// Best-effort name of the shell item under the pointer via UI Automation.
+fn ui_automation_item_name(point: ScreenPoint) -> Option<String> {
+    use windows::Win32::System::Com::{
+        CLSCTX_ALL, COINIT_APARTMENTTHREADED, CoCreateInstance, CoInitializeEx,
+    };
+    use windows::Win32::UI::Accessibility::{CUIAutomation, IUIAutomation};
+    unsafe {
+        let _ = CoInitializeEx(None, COINIT_APARTMENTTHREADED);
+        let automation: IUIAutomation = CoCreateInstance(&CUIAutomation, None, CLSCTX_ALL).ok()?;
+        let element = automation
+            .ElementFromPoint(windows::Win32::Foundation::POINT {
+                x: point.x,
+                y: point.y,
+            })
+            .ok()?;
+        let name = String::try_from(element.CurrentName().ok()?).ok()?;
+        let trimmed = name.trim().to_string();
+        if trimmed.is_empty() {
+            None
+        } else {
+            Some(trimmed)
+        }
+    }
+}
+
 impl HoverResolver for WinHoverResolver {
     fn is_file_manager_frontmost(&self) -> bool {
         let fg = unsafe { sys::GetForegroundWindow() };
@@ -173,26 +346,46 @@ impl HoverResolver for WinHoverResolver {
     }
 
     fn resolve_folder_at(&self, point: ScreenPoint) -> Option<ResolvedFolder> {
-        let hwnd = unsafe { sys::WindowFromPoint(sys::POINT { x: point.x, y: point.y }) };
+        let hwnd = unsafe {
+            sys::WindowFromPoint(sys::POINT {
+                x: point.x,
+                y: point.y,
+            })
+        };
         let root = unsafe { sys::GetAncestor(hwnd, sys::GA_ROOT) };
         let cls = window_class_name(root);
         if !is_explorer_class(&cls) {
             return None;
         }
-        // Full item-under-cursor path resolution uses COM `IUIAutomation::ElementFromPoint`
-        // + `Shell.Application` active folder enumeration in the Windows build target.
-        // We return the class hint cleanly here when no item path is exposed by UIA.
-        let candidate = std::env::var("FOLDERNOTE_ACTIVE_EXPLORER_DIR").ok()?;
-        let pb = PathBuf::from(candidate);
-        if pb.is_dir() {
-            Some(ResolvedFolder {
-                path: pb,
-                view_hint: cls,
-                used_fallback: true,
-            })
-        } else {
-            None
+
+        // 1. Active Explorer tab folder comes from the real Shell COM API.
+        let mut folder = active_explorer_folder(root).filter(|p| p.is_dir())?;
+        let mut used_fallback = false;
+
+        // 2. If UI Automation reports the label of a child folder under the
+        //    pointer (e.g. `Client Assets`), resolve that subfolder instead.
+        if cls == "CabinetWClass" || cls == "ExploreWClass" {
+            if let Some(name) = ui_automation_item_name(point) {
+                if !name.contains(['/', '\\']) {
+                    let child = folder.join(&name);
+                    if child.is_dir() {
+                        folder = child;
+                    } else {
+                        used_fallback = true;
+                    }
+                } else {
+                    used_fallback = true;
+                }
+            } else {
+                used_fallback = true;
+            }
         }
+
+        Some(ResolvedFolder {
+            path: folder,
+            view_hint: cls,
+            used_fallback,
+        })
     }
 }
 
@@ -217,7 +410,10 @@ impl WinLayeredPeekRenderer {
         let title = to_wide("FolderNotePeek");
         let hwnd = unsafe {
             sys::CreateWindowExW(
-                sys::WS_EX_LAYERED | sys::WS_EX_TOOLWINDOW | sys::WS_EX_NOACTIVATE | sys::WS_EX_TOPMOST,
+                sys::WS_EX_LAYERED
+                    | sys::WS_EX_TOOLWINDOW
+                    | sys::WS_EX_NOACTIVATE
+                    | sys::WS_EX_TOPMOST,
                 cls.as_ptr(),
                 title.as_ptr(),
                 sys::WS_POPUP,
@@ -253,14 +449,21 @@ impl NativePeekRenderer for WinLayeredPeekRenderer {
         if hwnd == 0 {
             return;
         }
+        let dpi = unsafe {
+            let d = sys::GetDpiForWindow(hwnd);
+            if d == 0 { 96 } else { d }
+        };
+        let (x, y, width, height) = place_card(anchor, dpi);
+        let pad_x = (14 * dpi / 96).max(6) as i32;
+        let pad_y = (12 * dpi / 96).max(6) as i32;
         unsafe {
             sys::SetWindowPos(
                 hwnd,
                 sys::HWND_TOPMOST,
-                anchor.x + 14,
-                anchor.y + 14,
-                320,
-                112,
+                x,
+                y,
+                width,
+                height,
                 sys::SWP_NOACTIVATE | sys::SWP_SHOWWINDOW,
             );
             sys::ShowWindow(hwnd, sys::SW_SHOWNOACTIVATE);
@@ -272,8 +475,8 @@ impl NativePeekRenderer for WinLayeredPeekRenderer {
                 let rect = sys::RECT {
                     left: 0,
                     top: 0,
-                    right: 320,
-                    bottom: 112,
+                    right: width,
+                    bottom: height,
                 };
                 sys::FillRect(hdc, &rect, bg);
                 sys::DeleteObject(bg);
@@ -289,10 +492,10 @@ impl NativePeekRenderer for WinLayeredPeekRenderer {
                 );
                 let wide = to_wide(&text);
                 let mut text_rect = sys::RECT {
-                    left: 14,
-                    top: 12,
-                    right: 306,
-                    bottom: 100,
+                    left: pad_x,
+                    top: pad_y,
+                    right: width - pad_x,
+                    bottom: height - pad_y,
                 };
                 sys::DrawTextW(
                     hdc,

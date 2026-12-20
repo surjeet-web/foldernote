@@ -2,6 +2,13 @@
 name = "fn-agent"
 version.workspace = true
 edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+description = "FolderNote background daemon"
+
+[lints]
+workspace = true
 
 [dependencies]
 fn-ai.workspace = true
@@ -14,3 +21,4 @@ fn-sync.workspace = true
 fn-watch.workspace = true
 serde.workspace = true
 serde_json.workspace = true
+tracing.workspace = true

@@ -4,16 +4,16 @@
 
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
-use fn_ipc::{send_request, Request, Response};
-use std::path::PathBuf;
-use std::process::{Command, Stdio};
-use std::time::Duration;
+use fn_ipc::{Request, Response, send_request};
 #[cfg(target_os = "macos")]
 use std::os::raw::c_void;
+use std::path::PathBuf;
+use std::process::{Command, Stdio};
 #[cfg(target_os = "macos")]
 use std::sync::atomic::{AtomicBool, Ordering};
 #[cfg(target_os = "macos")]
 use std::sync::{Mutex, OnceLock};
+use std::time::Duration;
 #[cfg(target_os = "macos")]
 use std::time::Instant;
 
@@ -49,7 +49,9 @@ fn support_dir() -> PathBuf {
                     .map(|h| PathBuf::from(h).join(".local/share"))
             })
     };
-    let dir = base.unwrap_or_else(|| PathBuf::from(".")).join("FolderNote");
+    let dir = base
+        .unwrap_or_else(|| PathBuf::from("."))
+        .join("FolderNote");
     let _ = std::fs::create_dir_all(&dir);
     dir
 }
@@ -86,7 +88,11 @@ fn ipc_call(req: Request) -> Result<Response, String> {
 }
 
 fn find_agent_binary() -> Option<PathBuf> {
-    let name = if cfg!(windows) { "fn-agent.exe" } else { "fn-agent" };
+    let name = if cfg!(windows) {
+        "fn-agent.exe"
+    } else {
+        "fn-agent"
+    };
     let exe = std::env::current_exe().ok()?;
     let dir = exe.parent()?;
     let mut candidates = vec![dir.join(name)];
@@ -144,7 +150,7 @@ fn ensure_agent() {
 #[cfg(target_os = "macos")]
 fn accessibility_trusted() -> bool {
     #[link(name = "ApplicationServices", kind = "framework")]
-    extern "C" {
+    unsafe extern "C" {
         fn AXIsProcessTrusted() -> bool;
     }
     unsafe { AXIsProcessTrusted() }
@@ -160,11 +166,7 @@ fn appex_path() -> Option<PathBuf> {
     let exe = std::env::current_exe().ok()?;
     let contents = exe.parent()?.parent()?; // FolderNote.app/Contents
     let p = contents.join("PlugIns").join("FinderSyncExt.appex");
-    if p.exists() {
-        Some(p)
-    } else {
-        None
-    }
+    if p.exists() { Some(p) } else { None }
 }
 
 #[cfg(target_os = "macos")]
@@ -216,8 +218,7 @@ fn write_trigger_defaults(trigger: &str) {
     // reliably on ad-hoc builds, so also mirror the trigger into the shared
     // App Group container as plain text.
     if let Ok(home) = std::env::var("HOME") {
-        let dir = PathBuf::from(home)
-            .join("Library/Group Containers/group.com.foldernote.shared");
+        let dir = PathBuf::from(home).join("Library/Group Containers/group.com.foldernote.shared");
         let _ = std::fs::create_dir_all(&dir);
         let _ = std::fs::write(dir.join("shortcut-trigger.txt"), trigger);
     }
@@ -283,7 +284,9 @@ fn hover_tick() {
     }
     fn_hover::macos::with_autorelease_pool(|| {
         rt.renderer.tick_animations();
-        let Some(point) = fn_hover::macos::current_cursor_top_left() else { return };
+        let Some(point) = fn_hover::macos::current_cursor_top_left() else {
+            return;
+        };
         if rt.shown_for.is_some() && rt.renderer.is_cursor_inside(point, 20.0) {
             return;
         }
@@ -320,14 +323,22 @@ fn hover_tick() {
                     {
                         let body_preview = {
                             let bt = note.body_md.trim();
-                            if bt.is_empty() { None } else { Some(bt.to_string()) }
+                            if bt.is_empty() {
+                                None
+                            } else {
+                                Some(bt.to_string())
+                            }
                         };
                         let (mut done, mut total) = (0usize, 0usize);
                         for line in note.body_md.lines() {
                             let t = line.trim_start();
-                            if let Some(rest) = t.strip_prefix("- [").or_else(|| t.strip_prefix("* [")) {
+                            if let Some(rest) =
+                                t.strip_prefix("- [").or_else(|| t.strip_prefix("* ["))
+                            {
                                 if let Some(ch) = rest.chars().next() {
-                                    if rest[ch.len_utf8()..].starts_with(']') && matches!(ch, ' ' | 'x' | 'X') {
+                                    if rest[ch.len_utf8()..].starts_with(']')
+                                        && matches!(ch, ' ' | 'x' | 'X')
+                                    {
                                         total += 1;
                                         if ch == 'x' || ch == 'X' {
                                             done += 1;
@@ -376,7 +387,7 @@ fn hover_tick() {
 #[cfg(target_os = "macos")]
 fn start_hover_timer() {
     #[link(name = "CoreFoundation", kind = "framework")]
-    extern "C" {
+    unsafe extern "C" {
         fn CFRunLoopGetMain() -> *mut c_void;
         fn CFRunLoopAddTimer(rl: *mut c_void, timer: *mut c_void, mode: *const c_void);
         fn CFRunLoopTimerCreate(
@@ -505,11 +516,7 @@ fn list_notes(
     status: Option<String>,
     limit: usize,
 ) -> Result<Response, String> {
-    ipc_call(Request::ListNotes {
-        tag,
-        status,
-        limit,
-    })
+    ipc_call(Request::ListNotes { tag, status, limit })
 }
 
 #[tauri::command]
@@ -587,7 +594,7 @@ fn reveal_in_finder_macos(path: &str) -> Result<(), String> {
     use std::ffi::CString;
     use std::os::raw::{c_char, c_void};
     #[link(name = "objc", kind = "dylib")]
-    extern "C" {
+    unsafe extern "C" {
         fn objc_getClass(name: *const c_char) -> *mut c_void;
         fn sel_registerName(name: *const c_char) -> *mut c_void;
         fn objc_msgSend();
@@ -610,13 +617,13 @@ fn reveal_in_finder_macos(path: &str) -> Result<(), String> {
             return Err("could not build path string".to_string());
         }
         let sel_shared = sel_registerName(b"sharedWorkspace\0".as_ptr() as *const c_char);
-        let f_shared: extern "C" fn(Id, Sel) -> Id =
-            std::mem::transmute(objc_msgSend as *const ());
+        let f_shared: extern "C" fn(Id, Sel) -> Id = std::mem::transmute(objc_msgSend as *const ());
         let ws = f_shared(workspace, sel_shared);
         if ws.is_null() {
             return Err("NSWorkspace unavailable".to_string());
         }
-        let sel_sel = sel_registerName(b"selectFile:inFileViewerRootedAtPath:\0".as_ptr() as *const c_char);
+        let sel_sel =
+            sel_registerName(b"selectFile:inFileViewerRootedAtPath:\0".as_ptr() as *const c_char);
         let f_sel: extern "C" fn(Id, Sel, Id, Id) -> bool =
             std::mem::transmute(objc_msgSend as *const ());
         if f_sel(ws, sel_sel, ns_path, empty) {
@@ -807,7 +814,7 @@ fn open_url_macos(url: &str) -> Result<(), String> {
     use std::ffi::CString;
     use std::os::raw::{c_char, c_void};
     #[link(name = "objc", kind = "dylib")]
-    extern "C" {
+    unsafe extern "C" {
         fn objc_getClass(name: *const c_char) -> *mut c_void;
         fn sel_registerName(name: *const c_char) -> *mut c_void;
         fn objc_msgSend();
@@ -837,8 +844,7 @@ fn open_url_macos(url: &str) -> Result<(), String> {
             return Err("could not build URL".to_string());
         }
         let sel_shared = sel_registerName(b"sharedWorkspace\0".as_ptr() as *const c_char);
-        let f_shared: extern "C" fn(Id, Sel) -> Id =
-            std::mem::transmute(objc_msgSend as *const ());
+        let f_shared: extern "C" fn(Id, Sel) -> Id = std::mem::transmute(objc_msgSend as *const ());
         let ws = f_shared(workspace, sel_shared);
         if ws.is_null() {
             return Err("NSWorkspace unavailable".to_string());
@@ -962,10 +968,33 @@ fn launch_agent_plist_path() -> Option<PathBuf> {
     Some(PathBuf::from(home).join("Library/LaunchAgents/com.foldernote.app.plist"))
 }
 
+#[cfg(target_os = "macos")]
 fn launch_at_login_enabled() -> bool {
     launch_agent_plist_path()
         .map(|p| p.exists())
         .unwrap_or(false)
+}
+
+/// Windows: checks the per-user Run key (`HKCU\...\CurrentVersion\Run`).
+#[cfg(target_os = "windows")]
+fn launch_at_login_enabled() -> bool {
+    Command::new("reg")
+        .args([
+            "query",
+            r"HKCU\Software\Microsoft\Windows\CurrentVersion\Run",
+            "/v",
+            "FolderNote",
+        ])
+        .stdout(Stdio::null())
+        .stderr(Stdio::null())
+        .status()
+        .map(|s| s.success())
+        .unwrap_or(false)
+}
+
+#[cfg(not(any(target_os = "macos", target_os = "windows")))]
+fn launch_at_login_enabled() -> bool {
+    false
 }
 
 #[tauri::command]
@@ -1035,7 +1064,54 @@ fn set_launch_at_login(enabled: bool) -> Result<serde_json::Value, String> {
             "plist_path": plist_path.to_string_lossy().to_string(),
         }))
     }
-    #[cfg(not(target_os = "macos"))]
+    #[cfg(target_os = "windows")]
+    {
+        let run_key = r"HKCU\Software\Microsoft\Windows\CurrentVersion\Run";
+        if enabled {
+            // Launch the lightweight background helper, which also restores the
+            // UI on demand; quoted path handles spaces in user directories.
+            let agent = find_agent_binary()
+                .or_else(|| std::env::current_exe().ok())
+                .ok_or_else(|| "Could not locate FolderNote executable".to_string())?;
+            let value = format!("\"{}\" --minimized", agent.to_string_lossy());
+            let status = Command::new("reg")
+                .args([
+                    "add",
+                    run_key,
+                    "/v",
+                    "FolderNote",
+                    "/t",
+                    "REG_SZ",
+                    "/d",
+                    &value,
+                    "/f",
+                ])
+                .stdout(Stdio::null())
+                .stderr(Stdio::null())
+                .status()
+                .map_err(|e| format!("reg add failed: {e}"))?;
+            if !status.success() {
+                return Err("reg add failed to update the Run key".into());
+            }
+        } else {
+            let _ = Command::new("reg")
+                .args(["delete", run_key, "/v", "FolderNote", "/f"])
+                .stdout(Stdio::null())
+                .stderr(Stdio::null())
+                .status();
+        }
+        let mut settings = read_settings();
+        if !settings.is_object() {
+            settings = serde_json::json!({});
+        }
+        settings["launch_at_login"] = serde_json::Value::Bool(enabled);
+        write_settings(&settings);
+        Ok(serde_json::json!({
+            "launch_at_login": launch_at_login_enabled(),
+            "registry_key": run_key,
+        }))
+    }
+    #[cfg(not(any(target_os = "macos", target_os = "windows")))]
     {
         let _ = enabled;
         Ok(serde_json::json!({ "launch_at_login": false }))
@@ -1065,8 +1141,11 @@ fn get_app_status() -> serde_json::Value {
     let app_trusted = accessibility_trusted();
     #[cfg(target_os = "macos")]
     AGENT_HOVER_TRUSTED.store(agent_hover_trusted, Ordering::Relaxed);
-    let license = match send_request(&endpoint, &Request::LicenseStatus, Duration::from_millis(600))
-    {
+    let license = match send_request(
+        &endpoint,
+        &Request::LicenseStatus,
+        Duration::from_millis(600),
+    ) {
         Ok(Response::LicenseInfo {
             activated,
             serial,
@@ -1151,6 +1230,53 @@ fn main() {
     tauri::Builder::default()
         .setup(|app| {
             use tauri::Manager;
+            // System tray / Windows notification-area icon with a real context
+            // menu: Open restores the main window, Quit exits cleanly.
+            {
+                use tauri::menu::{Menu, MenuItem};
+                use tauri::tray::{MouseButton, MouseButtonState, TrayIconBuilder, TrayIconEvent};
+                let show_item =
+                    MenuItem::with_id(app, "show", "Open FolderNote", true, None::<&str>)?;
+                let quit_item =
+                    MenuItem::with_id(app, "quit", "Quit FolderNote", true, None::<&str>)?;
+                let menu = Menu::with_items(app, &[&show_item, &quit_item])?;
+                let mut tray = TrayIconBuilder::with_id("foldernote-tray")
+                    .tooltip("FolderNote")
+                    .menu(&menu)
+                    .show_menu_on_left_click(false)
+                    .on_menu_event(|app, event| match event.id.as_ref() {
+                        "show" => {
+                            if let Some(window) = app.get_webview_window("main") {
+                                let _ = window.show();
+                                let _ = window.unminimize();
+                                let _ = window.set_focus();
+                            }
+                        }
+                        "quit" => {
+                            quit_foldernote();
+                        }
+                        _ => {}
+                    })
+                    .on_tray_icon_event(|tray, event| {
+                        if let TrayIconEvent::Click {
+                            button: MouseButton::Left,
+                            button_state: MouseButtonState::Up,
+                            ..
+                        } = event
+                        {
+                            let app = tray.app_handle();
+                            if let Some(window) = app.get_webview_window("main") {
+                                let _ = window.show();
+                                let _ = window.unminimize();
+                                let _ = window.set_focus();
+                            }
+                        }
+                    });
+                if let Some(icon) = app.default_window_icon() {
+                    tray = tray.icon(icon.clone());
+                }
+                tray.build(app)?;
+            }
             if let Some(window) = app.get_webview_window("main") {
                 let _ = window.show();
                 let _ = window.set_focus();

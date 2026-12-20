@@ -2,9 +2,21 @@
 name = "fn-core"
 version.workspace = true
 edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+description = "FolderNote domain models, templates, checklists, query parser, sidecars and privacy gates"
+
+[lints]
+workspace = true
 
 [dependencies]
 serde.workspace = true
 serde_json.workspace = true
 thiserror.workspace = true
 uuid.workspace = true
+comrak.workspace = true
+blake3.workspace = true
+
+[dev-dependencies]
+tempfile.workspace = true

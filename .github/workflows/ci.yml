@@ -2,28 +2,137 @@ name: FolderNote CI
 
 on:
   push:
-    branches: [main]
+    branches: [master, main]
   pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  CARGO_TERM_COLOR: always
+  RUST_BACKTRACE: 1
 
 jobs:
-  rust-check:
-    name: Rust (${{ matrix.os }})
+  rust-core:
+    name: Core workspace (${{ matrix.os }})
     runs-on: ${{ matrix.os }}
     strategy:
       fail-fast: false
       matrix:
-        os: [macos-latest, windows-latest]
+        os: [macos-14, windows-latest]
     steps:
       - uses: actions/checkout@v4
       - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: rustfmt, clippy
       - uses: Swatinem/rust-cache@v2
-      - name: Run unit tests
+      - name: Format check
+        if: matrix.os == 'macos-14'
+        run: cargo fmt --all -- --check
+      - name: Clippy
+        run: cargo clippy --workspace --all-targets
+      - name: Unit tests
         run: cargo test --workspace
-      - name: Build agent and CLI
+      - name: Build agent and CLI (release)
         run: cargo build --release -p fn-agent -p fn-cli
-      - name: Build Windows shell DLL
+      - name: Build Windows shell extension
         if: matrix.os == 'windows-latest'
         run: cargo build --release -p fn-shell-win
-      - name: Syntax-check Finder Sync extension (Swift)
-        if: matrix.os == 'macos-latest'
-        run: swiftc -typecheck mac/FinderSyncExt/FinderSync.swift -sdk "$(xcrun --show-sdk-path --sdk macosx)"
+
+  msrv:
+    name: MSRV (core 1.91, UI 1.92)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@1.91.0
+      - name: Core workspace on Rust 1.91
+        run: cargo check --workspace --all-targets
+      - uses: dtolnay/rust-toolchain@1.92.0
+      - name: Tauri UI workspace on Rust 1.92 (wry requires 1.92)
+        run: cargo check --manifest-path fn-ui/src-tauri/Cargo.toml --all-targets
+
+  ui:
+    name: Frontend modules + Tauri bridge
+    runs-on: macos-14
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: fn-ui/src-tauri
+      - name: Syntax-check ES modules
+        run: for f in fn-ui/dist/js/*.js; do node --check "$f"; done
+      - name: Headless UI smoke test (jsdom + mocked Tauri bridge)
+        run: |
+          npm install --no-save --no-package-lock jsdom
+          node scripts/ui-smoke.mjs
+      - name: Tauri UI cargo check
+        run: cargo check --manifest-path fn-ui/src-tauri/Cargo.toml --all-targets
+
+  swift:
+    name: Finder Sync extension (Swift typecheck)
+    runs-on: macos-14
+    steps:
+      - uses: actions/checkout@v4
+      - name: swiftc -typecheck
+        run: swiftc -typecheck mac/FinderSyncExt/FinderSync.swift -sdk "$(xcrun --show-sdk-path --sdk macosx)" -target x86_64-apple-macosx14.0
+
+  audit:
+    name: Security audit + license policy
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: taiki-e/install-action@cargo-audit
+      - uses: taiki-e/install-action@cargo-deny
+      - run: cargo audit
+      - run: cargo audit --file fn-ui/src-tauri/Cargo.lock
+      - run: cargo deny --manifest-path Cargo.toml check advisories licenses bans sources
+
+  macos-dmg:
+    name: macOS DMGs (x64, arm64, universal)
+    needs: [rust-core]
+    runs-on: macos-14
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: x86_64-apple-darwin,aarch64-apple-darwin
+      - uses: Swatinem/rust-cache@v2
+      - name: Build all DMGs
+        run: ./build_dmg.sh all
+      - name: Checksums
+        run: (cd release && shasum -a 256 *.dmg > SHA256SUMS-macos.txt && cat SHA256SUMS-macos.txt)
+      - uses: actions/upload-artifact@v4
+        with:
+          name: FolderNote-macos
+          path: |
+            release/*.dmg
+            release/SHA256SUMS-macos.txt
+
+  windows-installers:
+    name: Windows installers (x64 + ARM64)
+    needs: [rust-core]
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: x86_64-pc-windows-msvc,aarch64-pc-windows-msvc
+      - uses: Swatinem/rust-cache@v2
+      - name: Install cargo-tauri 2.13.1
+        run: cargo install tauri-cli --version 2.13.1 --locked
+      - name: Build NSIS + MSI installers
+        shell: pwsh
+        run: ./scripts/build_windows.ps1 -Arch all
+      - uses: actions/upload-artifact@v4
+        with:
+          name: FolderNote-windows
+          path: |
+            release/*windows*
+            release/*shell*.dll
+            release/SHA256SUMS-windows.txt

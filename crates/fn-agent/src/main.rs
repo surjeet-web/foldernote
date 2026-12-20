@@ -6,32 +6,32 @@ mod scheduler;
 mod sync_mgr;
 mod utcp;
 
-#[cfg(target_os = "macos")]
-use fn_hover::macos::{
-    current_cursor_top_left, is_accessibility_trusted, is_finder_element_at, pump_appkit_events,
-    resolve_item_at, with_autorelease_pool, MacHoverResolver, MacPanelPeekRenderer,
-    MacQuickNotePanel, PeekStyle, QuickNoteEvent, QuickNoteInput,
-};
-#[cfg(target_os = "macos")]
-use fn_hover::{DwellEvent, DwellTracker, NativePeekRenderer, PeekCardPayload, ScreenPoint};
 use fn_ai::draft_summary_from_names;
 use fn_core::{
-    parse_checklist_progress, parse_hex_rgb, scan_version_family, CustomWidget, DraftRecord,
-    NoteRecord, PeekConfig, VersionFamily, BUILTIN_WIDGET_IDS,
+    BUILTIN_WIDGET_IDS, CustomWidget, DraftRecord, NoteRecord, PeekConfig, VersionFamily,
+    parse_checklist_progress, parse_hex_rgb, scan_version_family,
 };
-use fn_ipc::{read_frame, write_frame, Request, Response, SearchHit};
-use fn_license::{verify_key_offline, EMBEDDED_PUBKEY, MAX_LICENSES};
+#[cfg(target_os = "macos")]
+use fn_hover::macos::{
+    MacHoverResolver, MacPanelPeekRenderer, MacQuickNotePanel, PeekStyle, QuickNoteEvent,
+    QuickNoteInput, current_cursor_top_left, is_accessibility_trusted, is_finder_element_at,
+    pump_appkit_events, resolve_item_at, with_autorelease_pool,
+};
+#[cfg(any(target_os = "macos", target_os = "windows"))]
+use fn_hover::{DwellEvent, DwellTracker, NativePeekRenderer, PeekCardPayload, ScreenPoint};
+use fn_ipc::{Request, Response, SearchHit};
+use fn_license::{EMBEDDED_PUBKEY, MAX_LICENSES, verify_key_offline};
 use fn_store::Store;
 use fn_watch::{
     compute_folder_stats, file_id_for_path, now_unix, persistent_volume_uuid, write_sidecar_mirror,
     write_windows_desktop_ini,
 };
-use scheduler::{parse_url_scheme, DeepLinkAction};
+use scheduler::{DeepLinkAction, parse_url_scheme};
 use std::collections::HashSet;
 use std::io::{Read, Write};
 use std::path::{Path, PathBuf};
 use std::sync::{Arc, Mutex};
-#[cfg(target_os = "macos")]
+#[cfg(any(target_os = "macos", target_os = "windows"))]
 use std::time::Instant;
 
 #[cfg(target_os = "macos")]
@@ -90,7 +90,12 @@ fn save_json_file<T: serde::Serialize>(path: &Path, val: &T) {
 fn extract_urls(text: &str) -> Vec<String> {
     let mut out = Vec::new();
     for tok in text.split_whitespace() {
-        let clean = tok.trim_matches(|c: char| matches!(c, '(' | ')' | '[' | ']' | '<' | '>' | ',' | ';' | '"' | '\''));
+        let clean = tok.trim_matches(|c: char| {
+            matches!(
+                c,
+                '(' | ')' | '[' | ']' | '<' | '>' | ',' | ';' | '"' | '\''
+            )
+        });
         if (clean.starts_with("https://") || clean.starts_with("http://")) && clean.len() > 10 {
             if !out.contains(&clean.to_string()) {
                 out.push(clean.to_string());
@@ -173,7 +178,7 @@ fn format_family_lines(family: &VersionFamily) -> Vec<String> {
         .collect()
 }
 
-#[cfg(target_os = "macos")]
+#[cfg(any(target_os = "macos", target_os = "windows"))]
 fn build_peek_payload(
     key: &str,
     note: NoteRecord,
@@ -231,8 +236,8 @@ fn build_peek_payload(
         }
     }
     if show("word_count") {
-        let words = note.body_md.split_whitespace().count()
-            + note.summary.split_whitespace().count();
+        let words =
+            note.body_md.split_whitespace().count() + note.summary.split_whitespace().count();
         if words > 0 {
             extra_sections.push(("Length".to_string(), format!("{words} words")));
         }
@@ -271,7 +276,11 @@ fn build_peek_payload(
     };
     PeekCardPayload {
         title,
-        summary: if show("summary") { note.summary } else { String::new() },
+        summary: if show("summary") {
+            note.summary
+        } else {
+            String::new()
+        },
         body_preview,
         folder_path: Some(key.to_string()),
         tags: if show("tags") { tags } else { Vec::new() },
@@ -292,6 +301,10 @@ fn build_peek_payload(
     }
 }
 
+/// Target name used for the encrypted-sync passphrase in Windows Credential Manager.
+#[cfg(target_os = "windows")]
+const SYNC_CRED_TARGET: &str = "FolderNote:sync-passphrase";
+
 impl AgentState {
     fn open(db_path: &Path) -> Result<Self, Box<dyn std::error::Error>> {
         let store = Store::open(db_path)?;
@@ -300,9 +313,10 @@ impl AgentState {
             .filter(|p| !p.as_os_str().is_empty())
             .map(Path::to_path_buf)
             .unwrap_or_else(|| PathBuf::from("."));
-        let peek_config: PeekConfig = load_json_file::<PeekConfig>(&support_dir.join("peek_config.json"))
-            .unwrap_or_default()
-            .clamped();
+        let peek_config: PeekConfig =
+            load_json_file::<PeekConfig>(&support_dir.join("peek_config.json"))
+                .unwrap_or_default()
+                .clamped();
         let custom_widgets: Vec<CustomWidget> =
             load_json_file(&support_dir.join("custom_widgets.json")).unwrap_or_default();
         let sync_config: sync_mgr::SyncConfig =
@@ -312,6 +326,18 @@ impl AgentState {
             noted_cache.insert(normalize_path(&p));
             noted_cache.insert(p);
         }
+        // Windows: restore the sync passphrase from Credential Manager when
+        // encrypted sync was previously configured on this PC.
+        #[cfg(target_os = "windows")]
+        let sync_passphrase = if sync_config.encrypted {
+            fn_store::biometric::credential_load(SYNC_CRED_TARGET)
+                .ok()
+                .flatten()
+        } else {
+            None
+        };
+        #[cfg(not(target_os = "windows"))]
+        let sync_passphrase = None;
         Ok(Self {
             store,
             support_dir,
@@ -325,7 +351,7 @@ impl AgentState {
             peek_config_dirty: true,
             custom_widgets,
             sync_config,
-            sync_passphrase: None,
+            sync_passphrase,
             #[cfg(target_os = "macos")]
             pending_peek: None,
             #[cfg(target_os = "macos")]
@@ -393,7 +419,11 @@ impl AgentState {
                 let fid = file_id_for_path(Path::new(&path));
                 let uid = match self.store.upsert_folder(&path, &vol, fid.as_deref(), now) {
                     Ok(u) => u,
-                    Err(e) => return Response::Error { message: e.to_string() },
+                    Err(e) => {
+                        return Response::Error {
+                            message: e.to_string(),
+                        };
+                    }
                 };
                 let note = NoteRecord {
                     folder_uid: uid,
@@ -409,7 +439,9 @@ impl AgentState {
                     updated_at: now,
                 };
                 if let Err(e) = self.store.save_note(&note, &tags) {
-                    return Response::Error { message: e.to_string() };
+                    return Response::Error {
+                        message: e.to_string(),
+                    };
                 }
                 self.noted_cache.insert(normalize_path(&path));
                 self.noted_cache.insert(path.clone());
@@ -433,7 +465,8 @@ impl AgentState {
                         ) {
                             Ok(Some(fname)) => {
                                 self.sync_config.change_files_synced += 1;
-                                self.sync_config.push_activity(format!("Synced note update ({fname})"));
+                                self.sync_config
+                                    .push_activity(format!("Synced note update ({fname})"));
                                 self.sync_config.last_error = None;
                                 save_json_file(
                                     &self.support_dir.join("sync_config.json"),
@@ -443,7 +476,8 @@ impl AgentState {
                             Ok(None) => {}
                             Err(e) => {
                                 self.sync_config.last_error = Some(e.clone());
-                                self.sync_config.push_activity(format!("Change sync failed: {e}"));
+                                self.sync_config
+                                    .push_activity(format!("Change sync failed: {e}"));
                                 save_json_file(
                                     &self.support_dir.join("sync_config.json"),
                                     &self.sync_config,
@@ -465,7 +499,11 @@ impl AgentState {
                 let fid = file_id_for_path(Path::new(&path));
                 let uid = match self.store.upsert_folder(&path, &vol, fid.as_deref(), now) {
                     Ok(u) => u,
-                    Err(e) => return Response::Error { message: e.to_string() },
+                    Err(e) => {
+                        return Response::Error {
+                            message: e.to_string(),
+                        };
+                    }
                 };
                 let draft = DraftRecord {
                     folder_uid: uid,
@@ -476,7 +514,9 @@ impl AgentState {
                 };
                 match self.store.save_draft(&draft) {
                     Ok(()) => Response::Ack,
-                    Err(e) => Response::Error { message: e.to_string() },
+                    Err(e) => Response::Error {
+                        message: e.to_string(),
+                    },
                 }
             }
             Request::DeleteNote { path } => match self.store.delete_note_by_path(&path) {
@@ -485,7 +525,9 @@ impl AgentState {
                     self.noted_cache.remove(&normalize_path(&path));
                     Response::Ack
                 }
-                Err(e) => Response::Error { message: e.to_string() },
+                Err(e) => Response::Error {
+                    message: e.to_string(),
+                },
             },
             Request::Search { query, limit } => match self.store.search(&query, limit) {
                 Ok(entries) => Response::SearchResults {
@@ -503,7 +545,9 @@ impl AgentState {
                         })
                         .collect(),
                 },
-                Err(e) => Response::Error { message: e.to_string() },
+                Err(e) => Response::Error {
+                    message: e.to_string(),
+                },
             },
             Request::ListNotes { tag, status, limit } => {
                 let mut q = String::new();
@@ -523,12 +567,18 @@ impl AgentState {
                         .map(|f| (f.uid, f.path))
                         .collect(),
                 },
-                Err(e) => Response::Error { message: e.to_string() },
+                Err(e) => Response::Error {
+                    message: e.to_string(),
+                },
             },
             Request::HoverStatus => Response::HoverStatus {
                 #[cfg(target_os = "macos")]
                 accessibility_trusted: fn_hover::macos::is_accessibility_trusted(),
-                #[cfg(not(target_os = "macos"))]
+                // Windows has no Accessibility trust prompt; UI Automation works
+                // for standard-user Explorer windows out of the box.
+                #[cfg(target_os = "windows")]
+                accessibility_trusted: true,
+                #[cfg(not(any(target_os = "macos", target_os = "windows")))]
                 accessibility_trusted: false,
             },
             Request::ActivitySummary => {
@@ -549,9 +599,9 @@ impl AgentState {
                             active_days,
                         }
                     }
-                    (Err(e), _, _) | (_, Err(e), _) | (_, _, Err(e)) => {
-                        Response::Error { message: e.to_string() }
-                    }
+                    (Err(e), _, _) | (_, Err(e), _) | (_, _, Err(e)) => Response::Error {
+                        message: e.to_string(),
+                    },
                 }
             }
             Request::RelinkOrphan {
@@ -569,7 +619,9 @@ impl AgentState {
                         self.noted_cache.insert(new_path);
                         Response::Ack
                     }
-                    Err(e) => Response::Error { message: e.to_string() },
+                    Err(e) => Response::Error {
+                        message: e.to_string(),
+                    },
                 }
             }
             Request::OpenEditor {
@@ -590,7 +642,11 @@ impl AgentState {
                 }
                 Response::Ack
             }
-            Request::ShowPeek { path, cursor_x, cursor_y } => {
+            Request::ShowPeek {
+                path,
+                cursor_x,
+                cursor_y,
+            } => {
                 let norm = normalize_path(&path);
                 if !self.paused {
                     let key = if self.noted_cache.contains(&norm) {
@@ -603,7 +659,8 @@ impl AgentState {
                     if let Some(k) = key {
                         eprintln!("[fn-agent] ShowPeek path={k} ({cursor_x},{cursor_y})");
                         #[cfg(target_os = "macos")]
-                        if let Ok(Some((note, tags, stats))) = self.store.get_note_by_path(&k, false)
+                        if let Ok(Some((note, tags, stats))) =
+                            self.store.get_note_by_path(&k, false)
                         {
                             self.pending_peek = Some(PendingPeek::Show {
                                 key: k.clone(),
@@ -625,10 +682,14 @@ impl AgentState {
                         #[cfg(target_os = "macos")]
                         {
                             let p = PathBuf::from(&norm);
-                            if let Ok(Some(qv)) = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
-                                quickview::build_file_peek(&p)
-                            })) {
-                                eprintln!("[fn-agent] ShowPeek quickview={norm} ({cursor_x},{cursor_y})");
+                            if let Ok(Some(qv)) =
+                                std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
+                                    quickview::build_file_peek(&p)
+                                }))
+                            {
+                                eprintln!(
+                                    "[fn-agent] ShowPeek quickview={norm} ({cursor_x},{cursor_y})"
+                                );
                                 self.pending_peek = Some(PendingPeek::Show {
                                     key: norm,
                                     payload: qv,
@@ -660,7 +721,11 @@ impl AgentState {
                 let fid = file_id_for_path(Path::new(&path));
                 let uid = match self.store.upsert_folder(&path, &vol, fid.as_deref(), now) {
                     Ok(u) => u,
-                    Err(e) => return Response::Error { message: e.to_string() },
+                    Err(e) => {
+                        return Response::Error {
+                            message: e.to_string(),
+                        };
+                    }
                 };
                 let stats = compute_folder_stats(&uid, Path::new(&path), &self.exclusions);
                 let _ = self.store.put_stats(&stats);
@@ -671,7 +736,9 @@ impl AgentState {
                 include_private,
             } => match self.store.export_all(&format, include_private) {
                 Ok(content) => Response::ExportData { format, content },
-                Err(e) => Response::Error { message: e.to_string() },
+                Err(e) => Response::Error {
+                    message: e.to_string(),
+                },
             },
             Request::DraftAssist { path } => {
                 let res = draft_summary_from_names(Path::new(&path), &self.exclusions);
@@ -689,7 +756,9 @@ impl AgentState {
                         max_licenses: MAX_LICENSES,
                     }
                 }
-                Err(e) => Response::Error { message: e.to_string() },
+                Err(e) => Response::Error {
+                    message: e.to_string(),
+                },
             },
             Request::LicenseStatus => Response::LicenseInfo {
                 activated: self.license_serial.is_some(),
@@ -769,7 +838,19 @@ impl AgentState {
                     if pw.trim().is_empty() {
                         self.sync_passphrase = None;
                         self.sync_config.encrypted = false;
+                        #[cfg(target_os = "windows")]
+                        {
+                            let _ = fn_store::biometric::credential_delete(SYNC_CRED_TARGET);
+                        }
                     } else {
+                        #[cfg(target_os = "windows")]
+                        {
+                            if let Err(e) =
+                                fn_store::biometric::credential_store(SYNC_CRED_TARGET, &pw)
+                            {
+                                eprintln!("[fn-agent] Credential Manager store failed: {e}");
+                            }
+                        }
                         self.sync_passphrase = Some(pw);
                         self.sync_config.encrypted = true;
                     }
@@ -783,8 +864,12 @@ impl AgentState {
                                 dir.display()
                             );
                             self.sync_config.last_error = Some(msg.clone());
-                            self.sync_config.push_activity(format!("Connect failed: {e}"));
-                            save_json_file(&self.support_dir.join("sync_config.json"), &self.sync_config);
+                            self.sync_config
+                                .push_activity(format!("Connect failed: {e}"));
+                            save_json_file(
+                                &self.support_dir.join("sync_config.json"),
+                                &self.sync_config,
+                            );
                             return Response::Error { message: msg };
                         }
                         self.sync_config.push_activity(format!(
@@ -794,9 +879,13 @@ impl AgentState {
                         ));
                     }
                 } else {
-                    self.sync_config.push_activity("Cloud sync paused (local backups remain active)");
+                    self.sync_config
+                        .push_activity("Cloud sync paused (local backups remain active)");
                 }
-                save_json_file(&self.support_dir.join("sync_config.json"), &self.sync_config);
+                save_json_file(
+                    &self.support_dir.join("sync_config.json"),
+                    &self.sync_config,
+                );
                 Response::SyncStatus {
                     status: sync_mgr::build_status(
                         &self.sync_config,
@@ -832,7 +921,10 @@ impl AgentState {
                             "Backed up {notes_saved} note(s) ({}) → {target_label}",
                             format_bytes(size_bytes)
                         ));
-                        save_json_file(&self.support_dir.join("sync_config.json"), &self.sync_config);
+                        save_json_file(
+                            &self.support_dir.join("sync_config.json"),
+                            &self.sync_config,
+                        );
                         Response::BackupResult {
                             path,
                             snapshot_count,
@@ -841,8 +933,12 @@ impl AgentState {
                     }
                     Err(e) => {
                         self.sync_config.last_error = Some(e.clone());
-                        self.sync_config.push_activity(format!("Backup failed: {e}"));
-                        save_json_file(&self.support_dir.join("sync_config.json"), &self.sync_config);
+                        self.sync_config
+                            .push_activity(format!("Backup failed: {e}"));
+                        save_json_file(
+                            &self.support_dir.join("sync_config.json"),
+                            &self.sync_config,
+                        );
                         Response::Error { message: e }
                     }
                 }
@@ -900,7 +996,10 @@ impl AgentState {
                             "Sync complete: pulled {pulled}, backed up {notes_saved} ({}) → {target_label}",
                             format_bytes(size_bytes)
                         ));
-                        save_json_file(&self.support_dir.join("sync_config.json"), &self.sync_config);
+                        save_json_file(
+                            &self.support_dir.join("sync_config.json"),
+                            &self.sync_config,
+                        );
                         Response::SyncStatus {
                             status: sync_mgr::build_status(
                                 &self.sync_config,
@@ -912,7 +1011,10 @@ impl AgentState {
                     Err(e) => {
                         self.sync_config.last_error = Some(e.clone());
                         self.sync_config.push_activity(format!("Sync failed: {e}"));
-                        save_json_file(&self.support_dir.join("sync_config.json"), &self.sync_config);
+                        save_json_file(
+                            &self.support_dir.join("sync_config.json"),
+                            &self.sync_config,
+                        );
                         Response::Error { message: e }
                     }
                 }
@@ -938,22 +1040,29 @@ impl AgentState {
                             .file_name()
                             .and_then(|s| s.to_str())
                             .unwrap_or(&source);
-                        self.sync_config.push_activity(format!(
-                            "Restored {restored} note(s) from {fname}"
-                        ));
-                        save_json_file(&self.support_dir.join("sync_config.json"), &self.sync_config);
+                        self.sync_config
+                            .push_activity(format!("Restored {restored} note(s) from {fname}"));
+                        save_json_file(
+                            &self.support_dir.join("sync_config.json"),
+                            &self.sync_config,
+                        );
                         Response::RestoreResult { restored, source }
                     }
                     Err(e) => {
-                        self.sync_config.push_activity(format!("Restore failed: {e}"));
-                        save_json_file(&self.support_dir.join("sync_config.json"), &self.sync_config);
+                        self.sync_config
+                            .push_activity(format!("Restore failed: {e}"));
+                        save_json_file(
+                            &self.support_dir.join("sync_config.json"),
+                            &self.sync_config,
+                        );
                         Response::Error { message: e }
                     }
                 }
             }
             Request::RestoreSnapshot { path, passphrase } => {
                 let pw = passphrase.or_else(|| self.sync_passphrase.clone());
-                match sync_mgr::restore_from_path(&mut self.store, Path::new(&path), pw.as_deref()) {
+                match sync_mgr::restore_from_path(&mut self.store, Path::new(&path), pw.as_deref())
+                {
                     Ok((restored, source)) => {
                         if let Ok(paths) = self.store.list_noted_paths() {
                             self.noted_cache.clear();
@@ -966,15 +1075,21 @@ impl AgentState {
                             .file_name()
                             .and_then(|s| s.to_str())
                             .unwrap_or(&source);
-                        self.sync_config.push_activity(format!(
-                            "Restored {restored} note(s) from {fname}"
-                        ));
-                        save_json_file(&self.support_dir.join("sync_config.json"), &self.sync_config);
+                        self.sync_config
+                            .push_activity(format!("Restored {restored} note(s) from {fname}"));
+                        save_json_file(
+                            &self.support_dir.join("sync_config.json"),
+                            &self.sync_config,
+                        );
                         Response::RestoreResult { restored, source }
                     }
                     Err(e) => {
-                        self.sync_config.push_activity(format!("Restore failed: {e}"));
-                        save_json_file(&self.support_dir.join("sync_config.json"), &self.sync_config);
+                        self.sync_config
+                            .push_activity(format!("Restore failed: {e}"));
+                        save_json_file(
+                            &self.support_dir.join("sync_config.json"),
+                            &self.sync_config,
+                        );
                         Response::Error { message: e }
                     }
                 }
@@ -1002,9 +1117,7 @@ impl AgentState {
 fn macos_group_dir() -> Option<PathBuf> {
     if cfg!(target_os = "macos") {
         let home = std::env::var("HOME").ok()?;
-        Some(
-            PathBuf::from(home).join("Library/Group Containers/group.com.foldernote.shared"),
-        )
+        Some(PathBuf::from(home).join("Library/Group Containers/group.com.foldernote.shared"))
     } else {
         None
     }
@@ -1055,7 +1168,7 @@ fn write_pending_open(path: &str, is_background_click: bool) {
 #[cfg(target_os = "macos")]
 fn run_hover_loop(state: Arc<Mutex<AgentState>>) {
     #[link(name = "CoreFoundation", kind = "framework")]
-    extern "C" {
+    unsafe extern "C" {
         static kCFRunLoopDefaultMode: *const std::os::raw::c_void;
         fn CFRunLoopRunInMode(
             mode: *const std::os::raw::c_void,
@@ -1137,9 +1250,11 @@ fn run_hover_loop(state: Arc<Mutex<AgentState>>) {
                         };
                         let fam = scan_version_family(Path::new(&key));
                         let stats_line = match (&folder_stats, &fam) {
-                            (Some(s), Some(f)) => {
-                                Some(format!("{} · {} versions", format_stats_line(s), f.members.len()))
-                            }
+                            (Some(s), Some(f)) => Some(format!(
+                                "{} · {} versions",
+                                format_stats_line(s),
+                                f.members.len()
+                            )),
                             (Some(s), None) => Some(format_stats_line(s)),
                             (None, Some(f)) => Some(format!("{} versions", f.members.len())),
                             (None, None) => None,
@@ -1329,9 +1444,7 @@ fn run_hover_loop(state: Arc<Mutex<AgentState>>) {
                 }
             }
 
-            let over_finder = point_opt
-                .map(|p| is_finder_element_at(p))
-                .unwrap_or(false);
+            let over_finder = point_opt.map(|p| is_finder_element_at(p)).unwrap_or(false);
             if trusted && over_finder {
                 if let Some(point) = point_opt {
                     let _ = &resolver;
@@ -1369,9 +1482,11 @@ fn run_hover_loop(state: Arc<Mutex<AgentState>>) {
                             // Instant Quick View for images, .svg, .txt, .md, .html, ALL code files & .zip archives!
                             if is_file {
                                 let p = item.path.clone();
-                                if let Ok(Some(qv)) = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
-                                    quickview::build_file_peek(&p)
-                                })) {
+                                if let Ok(Some(qv)) =
+                                    std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
+                                        quickview::build_file_peek(&p)
+                                    }))
+                                {
                                     return Some((qv, normalized.clone()));
                                 }
                             }
@@ -1388,8 +1503,11 @@ fn run_hover_loop(state: Arc<Mutex<AgentState>>) {
                                         st.store.get_note_by_path(&m.path, false)
                                     {
                                         if !note.summary.trim().is_empty() {
-                                            inherited_summary =
-                                                format!("{} (from {})", note.summary.trim(), m.version_label);
+                                            inherited_summary = format!(
+                                                "{} (from {})",
+                                                note.summary.trim(),
+                                                m.version_label
+                                            );
                                         }
                                         inherited_status = note.status;
                                         inherited_tags = tags;
@@ -1425,7 +1543,8 @@ fn run_hover_loop(state: Arc<Mutex<AgentState>>) {
                                 },
                                 normalized.clone(),
                             ))
-                        })();
+                        })(
+                        );
                         let sig = format!(
                             "over_finder=true view={} point=({},{}) item={} file={} noted_and_found={}",
                             item.view_hint,
@@ -1517,15 +1636,144 @@ fn launch_ui() {
     }
 }
 
-fn serve_stream<S: Read + Write>(mut stream: S, state: Arc<Mutex<AgentState>>) {
-    while let Ok(req) = read_frame::<_, Request>(&mut stream) {
-        let resp = state.lock().unwrap().handle(req);
-        if write_frame(&mut stream, &resp).is_err() {
-            break;
+/// Windows hover loop: polls the cursor with `GetCursorPos`, resolves the
+/// Explorer folder under it through Shell COM + UI Automation, and shows the
+/// native layered non-activating Peek Card after the configured dwell delay.
+#[cfg(target_os = "windows")]
+fn run_hover_loop(state: Arc<Mutex<AgentState>>) {
+    use fn_hover::HoverResolver;
+    use fn_hover::windows::{
+        WinHoverResolver, WinLayeredPeekRenderer, current_cursor_top_left,
+        enable_per_monitor_dpi_awareness, escape_pressed,
+    };
+    let _ = enable_per_monitor_dpi_awareness();
+    let resolver = WinHoverResolver::new();
+    let renderer = WinLayeredPeekRenderer::new();
+    let mut tracker = DwellTracker::default();
+    let mut shown_for: Option<String> = None;
+
+    loop {
+        std::thread::sleep(std::time::Duration::from_millis(45));
+
+        if escape_pressed() {
+            tracker.cancel();
+            if shown_for.take().is_some() {
+                renderer.hide();
+            }
+            continue;
+        }
+
+        // Apply live Peek Card customisation changes pushed via UI/IPC.
+        let dwell_ms = if let Ok(mut st) = state.lock() {
+            if st.peek_config_dirty {
+                st.peek_config_dirty = false;
+                tracker.set_delay(std::time::Duration::from_millis(st.peek_config.dwell_ms));
+            }
+            st.peek_config.dwell_ms
+        } else {
+            600
+        };
+        let _ = dwell_ms;
+
+        let Some(point) = current_cursor_top_left() else {
+            continue;
+        };
+        if !resolver.is_file_manager_frontmost() {
+            tracker.cancel();
+            if shown_for.take().is_some() {
+                renderer.hide();
+            }
+            continue;
+        }
+        let Some(folder) = resolver.resolve_folder_at(point) else {
+            tracker.cancel();
+            if shown_for.take().is_some() {
+                renderer.hide();
+            }
+            continue;
+        };
+        let key = normalize_path(&folder.path.to_string_lossy());
+        let (note_payload, dwell) = {
+            let Ok(st) = state.lock() else { continue };
+            let payload =
+                if st.noted_cache.contains(&key)
+                    || st
+                        .noted_cache
+                        .contains(&folder.path.to_string_lossy().to_string())
+                {
+                    st.store.get_note_by_path(&key, false).ok().flatten().map(
+                        |(note, tags, stats)| {
+                            build_peek_payload(
+                                &key,
+                                note,
+                                tags,
+                                stats,
+                                &st.peek_config,
+                                &st.custom_widgets,
+                            )
+                        },
+                    )
+                } else {
+                    None
+                };
+            (
+                payload,
+                std::time::Duration::from_millis(st.peek_config.dwell_ms),
+            )
+        };
+        tracker.set_delay(dwell);
+
+        match tracker.update(point, Instant::now()) {
+            DwellEvent::Triggered(anchor) => {
+                if let Some(payload) = note_payload {
+                    if shown_for.as_deref() != Some(key.as_str()) {
+                        renderer.show(&payload, anchor);
+                        shown_for = Some(key);
+                    }
+                }
+            }
+            DwellEvent::Cancelled => {
+                if shown_for.take().is_some() {
+                    renderer.hide();
+                }
+            }
+            DwellEvent::None => {}
         }
     }
 }
 
+fn serve_stream<S: Read + Write>(mut stream: S, state: Arc<Mutex<AgentState>>) {
+    loop {
+        let payload = match fn_ipc::read_raw_frame(&mut stream) {
+            Ok(p) => p,
+            Err(_) => break,
+        };
+        let (id, req) = match fn_ipc::decode_request(&payload) {
+            Ok(v) => v,
+            Err(e) => {
+                // Malformed / unsupported request: answer with a structured
+                // error envelope, then close this connection.
+                if let Ok(frame) = fn_ipc::encode_response(0, Err(e.to_payload())) {
+                    let _ = fn_ipc::write_raw_frame(&mut stream, &frame);
+                }
+                break;
+            }
+        };
+        let resp = match state.lock() {
+            Ok(mut guard) => guard.handle(req),
+            Err(_) => Response::Error {
+                message: "agent state poisoned".into(),
+            },
+        };
+        let frame = match fn_ipc::encode_response(id, Ok(resp)) {
+            Ok(f) => f,
+            Err(_) => break,
+        };
+        if fn_ipc::write_raw_frame(&mut stream, &frame).is_err() {
+            break;
+        }
+    }
+}
 #[cfg(unix)]
 fn run_server(socket_path: &str, state: Arc<Mutex<AgentState>>) -> std::io::Result<()> {
     use std::os::unix::net::UnixListener;
@@ -1674,7 +1922,9 @@ fn main() {
                                 Err(e) => {
                                     eprintln!("[fn-agent] auto-backup error: {e}");
                                     guard.sync_config.last_error = Some(e.clone());
-                                    guard.sync_config.push_activity(format!("Auto-backup failed: {e}"));
+                                    guard
+                                        .sync_config
+                                        .push_activity(format!("Auto-backup failed: {e}"));
                                 }
                             }
                             save_json_file(
@@ -1689,12 +1939,12 @@ fn main() {
         });
     }
 
-    #[cfg(target_os = "macos")]
+    #[cfg(any(target_os = "macos", target_os = "windows"))]
     {
         let _ = &server_threads;
         run_hover_loop(state);
     }
-    #[cfg(not(target_os = "macos"))]
+    #[cfg(not(any(target_os = "macos", target_os = "windows")))]
     {
         for handle in server_threads {
             let _ = handle.join();

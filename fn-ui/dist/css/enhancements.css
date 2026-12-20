@@ -1,0 +1,64 @@
+/* Progressive enhancements. Each block is guarded by @supports so engines
+ * without the feature keep the base look from the earlier layers. */
+
+/* Container queries: dashboard cards reflow by their own width rather than the
+ * window width, so the layout also works in narrow Peek/editor panes. */
+@supports (container-type: inline-size) {
+  .metrics { container-type: inline-size; }
+  @container (min-width: 760px) {
+    .metrics { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  }
+  .widget-grid { container-type: inline-size; }
+  @container (max-width: 420px) {
+    .widget-grid { grid-template-columns: 1fr; }
+  }
+}
+
+/* Native CSS nesting for the repeated card-heading pattern. */
+@supports selector(&) {
+  .card {
+    & > h2 { letter-spacing: -.25px; }
+  }
+}
+
+/* Scroll-driven animation: subtle topbar elevation as the main pane scrolls.
+ * Ignored by engines without scroll timelines (the static style stays). */
+@supports (animation-timeline: scroll()) {
+  @media (prefers-reduced-motion: no-preference) {
+    @keyframes fn-topbar-elevate {
+      from { box-shadow: 0 0 0 0 transparent; }
+      to { box-shadow: 0 8px 20px -18px #000a; }
+    }
+    .topbar {
+      animation: fn-topbar-elevate linear both;
+      animation-timeline: scroll(nearest);
+      animation-range: 0 140px;
+    }
+  }
+}
+
+/* View Transitions API: used by render() when available. */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 180ms;
+}
+
+/* Native dialog / popover polish (used by the About & shortcut panels when
+ * the engine supports them). */
+dialog.fn-dialog {
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  background: var(--modal-bg);
+  color: var(--ink);
+  padding: 20px;
+  max-width: min(560px, 92vw);
+}
+dialog.fn-dialog::backdrop { background: #0008; }
+[popover].fn-popover {
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--card);
+  color: var(--ink);
+  padding: 12px 14px;
+  box-shadow: 0 12px 32px #0005;
+}

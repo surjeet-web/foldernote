@@ -6,9 +6,16 @@
 //! - Windows: `GetCursorPos` already uses top-left virtual-screen coordinates.
 
 pub mod motion;
+// These modules are low-level Objective-C / Win32 FFI shims. They intentionally
+// keep `unsafe fn` entry points to mirror the platform APIs they wrap; the
+// safety contracts are documented per function. The legacy bodies rely on the
+// pre-2024 implicit-unsafe behaviour, so the lint is silenced for the FFI glue
+// only rather than for the whole crate.
 #[cfg(target_os = "macos")]
+#[allow(unsafe_op_in_unsafe_fn)]
 pub mod macos;
 #[cfg(target_os = "windows")]
+#[allow(unsafe_op_in_unsafe_fn)]
 pub mod windows;
 
 use std::path::PathBuf;

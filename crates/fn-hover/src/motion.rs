@@ -29,7 +29,11 @@ impl Default for PeekMotionSpec {
 
 impl PeekMotionSpec {
     pub fn effective_enter_ms(self) -> u64 {
-        if self.reduced_motion { 60 } else { self.enter_ms }
+        if self.reduced_motion {
+            60
+        } else {
+            self.enter_ms
+        }
     }
 
     pub fn effective_exit_ms(self) -> u64 {
@@ -37,6 +41,10 @@ impl PeekMotionSpec {
     }
 
     pub fn effective_offset_y_px(self) -> i32 {
-        if self.reduced_motion { 0 } else { self.offset_y_px }
+        if self.reduced_motion {
+            0
+        } else {
+            self.offset_y_px
+        }
     }
 }

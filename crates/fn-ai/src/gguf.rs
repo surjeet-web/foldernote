@@ -48,11 +48,12 @@ pub fn inspect_gguf_header(model_path: &Path) -> Result<GgufHeader, String> {
 
     let version = read_u32_le(&mut file).map_err(|e| format!("invalid GGUF version: {e}"))?;
     if version != 2 && version != 3 {
-        return Err(format!("unsupported GGUF version {version} (expected 2 or 3)"));
+        return Err(format!(
+            "unsupported GGUF version {version} (expected 2 or 3)"
+        ));
     }
 
-    let tensor_count =
-        read_u64_le(&mut file).map_err(|e| format!("invalid tensor_count: {e}"))?;
+    let tensor_count = read_u64_le(&mut file).map_err(|e| format!("invalid tensor_count: {e}"))?;
     let metadata_kv_count =
         read_u64_le(&mut file).map_err(|e| format!("invalid metadata_kv_count: {e}"))?;
 

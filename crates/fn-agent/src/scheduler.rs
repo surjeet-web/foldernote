@@ -16,15 +16,13 @@ pub enum DeepLinkAction {
 pub fn parse_url_scheme(raw: &str) -> Option<DeepLinkAction> {
     let rest = raw.strip_prefix("foldernote://")?;
     let (route, query) = rest.split_once('?')?;
-    let val = query
-        .split('&')
-        .find_map(|pair| {
-            let (k, v) = pair.split_once('=')?;
-            match (route, k) {
-                ("edit", "path") | ("search", "q") | ("open", "uid") => Some(v.to_string()),
-                _ => None,
-            }
-        })?;
+    let val = query.split('&').find_map(|pair| {
+        let (k, v) = pair.split_once('=')?;
+        match (route, k) {
+            ("edit", "path") | ("search", "q") | ("open", "uid") => Some(v.to_string()),
+            _ => None,
+        }
+    })?;
     match route {
         "edit" => Some(DeepLinkAction::Edit { path: val }),
         "search" => Some(DeepLinkAction::Search { query: val }),

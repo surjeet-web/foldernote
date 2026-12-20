@@ -5,7 +5,7 @@
 
 use super::AgentState;
 use fn_ipc::Request;
-use serde_json::{json, Value};
+use serde_json::{Value, json};
 use std::io::{Read, Write};
 use std::net::{TcpListener, TcpStream};
 use std::path::Path;
@@ -75,7 +75,10 @@ fn save_request_from_json(args: &Value) -> Result<Request, String> {
                 .collect()
         })
         .unwrap_or_default();
-    let pinned = args.get("pinned").and_then(|v| v.as_bool()).unwrap_or(false);
+    let pinned = args
+        .get("pinned")
+        .and_then(|v| v.as_bool())
+        .unwrap_or(false);
     let private = args
         .get("private")
         .and_then(|v| v.as_bool())
@@ -251,10 +254,7 @@ pub fn dispatch(state: &Arc<Mutex<AgentState>>, name: &str, args: &Value) -> Val
         }),
         "search_notes" => str_arg(args, "query").map(|query| Request::Search {
             query,
-            limit: args
-                .get("limit")
-                .and_then(|v| v.as_u64())
-                .unwrap_or(25) as usize,
+            limit: args.get("limit").and_then(|v| v.as_u64()).unwrap_or(25) as usize,
         }),
         "list_notes" => Ok(Request::ListNotes {
             tag: args
@@ -267,17 +267,16 @@ pub fn dispatch(state: &Arc<Mutex<AgentState>>, name: &str, args: &Value) -> Val
                 .and_then(|v| v.as_str())
                 .filter(|s| !s.is_empty())
                 .map(str::to_string),
-            limit: args
-                .get("limit")
-                .and_then(|v| v.as_u64())
-                .unwrap_or(50) as usize,
+            limit: args.get("limit").and_then(|v| v.as_u64()).unwrap_or(50) as usize,
         }),
-        "delete_note" => str_arg(args, "path")
-            .map(|p| Request::DeleteNote { path: expand_path(&p) }),
+        "delete_note" => str_arg(args, "path").map(|p| Request::DeleteNote {
+            path: expand_path(&p),
+        }),
         "list_orphans" => Ok(Request::ListOrphans),
         "activity_summary" => Ok(Request::ActivitySummary),
-        "draft_assist" => str_arg(args, "path")
-            .map(|p| Request::DraftAssist { path: expand_path(&p) }),
+        "draft_assist" => str_arg(args, "path").map(|p| Request::DraftAssist {
+            path: expand_path(&p),
+        }),
         "export_notes" => Ok(Request::ExportAll {
             format: args
                 .get("format")
@@ -307,7 +306,10 @@ pub fn dispatch(state: &Arc<Mutex<AgentState>>, name: &str, args: &Value) -> Val
                 .and_then(|v| v.as_str())
                 .unwrap_or("✦")
                 .to_string();
-            let enabled = args.get("enabled").and_then(|v| v.as_bool()).unwrap_or(true);
+            let enabled = args
+                .get("enabled")
+                .and_then(|v| v.as_bool())
+                .unwrap_or(true);
             let scope_tag = args
                 .get("scope_tag")
                 .and_then(|v| v.as_str())
@@ -368,7 +370,11 @@ fn handle_conn(mut stream: TcpStream, state: Arc<Mutex<AgentState>>) -> std::io:
             break pos + 4;
         }
         if buf.len() > 64 * 1024 {
-            return write_response(&mut stream, "431 Request Header Fields Too Large", r#"{"error":"headers too large"}"#);
+            return write_response(
+                &mut stream,
+                "431 Request Header Fields Too Large",
+                r#"{"error":"headers too large"}"#,
+            );
         }
         let n = stream.read(&mut chunk)?;
         if n == 0 {
@@ -393,7 +399,11 @@ fn handle_conn(mut stream: TcpStream, state: Arc<Mutex<AgentState>>) -> std::io:
         }
     }
     if content_length > 4 * 1024 * 1024 {
-        return write_response(&mut stream, "413 Payload Too Large", r#"{"error":"payload too large"}"#);
+        return write_response(
+            &mut stream,
+            "413 Payload Too Large",
+            r#"{"error":"payload too large"}"#,
+        );
     }
     let mut body = buf[header_end..].to_vec();
     while body.len() < content_length {
@@ -431,7 +441,11 @@ fn handle_conn(mut stream: TcpStream, state: Arc<Mutex<AgentState>>) -> std::io:
             match serde_json::from_slice(&body) {
                 Ok(v) => v,
                 Err(e) => {
-                    return write_response(&mut stream, "400 Bad Request", &json!({"error": format!("invalid JSON: {e}")}).to_string());
+                    return write_response(
+                        &mut stream,
+                        "400 Bad Request",
+                        &json!({"error": format!("invalid JSON: {e}")}).to_string(),
+                    );
                 }
             }
         };

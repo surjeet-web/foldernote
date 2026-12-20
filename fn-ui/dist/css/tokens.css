@@ -1,0 +1,28 @@
+/* FolderNote UI — tokens layer. */
+@layer tokens {
+:root{
+  color-scheme:light;
+  --bg:#e8e4df;--panel:#f6f4f1;--card:#fbfaf8;--surface:#ffffff;--ink:#1f1c19;--muted:#6f6860;
+  --line:#ddd6cd;--input-bg:#ffffff;--input-border:#d4cdc4;--soft-bg:#dcd6cf;--soft-ink:#2a2622;--soft-hover:#d0c9c0;
+  --tag-bg:#ece6df;--tag-ink:#5d554d;--warm:#d95f1e;--warm-dark:#b64d13;--good:#2f8a5b;--bad:#c2412d;
+  --modal-bg:#faf8f6;--heat-0:#e6e0d9;--bulk-bg:#fff4ec;--bulk-line:#f0cfb2;--choice-sel:#fff4ec;--status-bg:#ffffff;
+  --ease-native:cubic-bezier(.2,.78,.18,1);
+  --ease-spring:cubic-bezier(.2,1.35,.4,1);
+}
+@media(prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    color-scheme:dark;
+    --bg:#111110;--panel:#161715;--card:#1a1c19;--surface:#21231f;--ink:#f4f1e9;--muted:#a2a099;
+    --line:#2e312c;--input-bg:#21241f;--input-border:#383c35;--soft-bg:#262924;--soft-ink:#ebe8e0;--soft-hover:#31352e;
+    --tag-bg:#282b25;--tag-ink:#c9c9c0;--warm:#e06825;--warm-dark:#f07e3d;--good:#3fa46d;--bad:#e0604f;
+    --modal-bg:#1c1e1a;--heat-0:#262924;--bulk-bg:#2b211a;--bulk-line:#593924;--choice-sel:#2c221b;--status-bg:#20231e;
+  }
+}
+:root[data-theme="dark"]{
+  color-scheme:dark;
+  --bg:#111110;--panel:#161715;--card:#1a1c19;--surface:#21231f;--ink:#f4f1e9;--muted:#a2a099;
+  --line:#2e312c;--input-bg:#21241f;--input-border:#383c35;--soft-bg:#262924;--soft-ink:#ebe8e0;--soft-hover:#31352e;
+  --tag-bg:#282b25;--tag-ink:#c9c9c0;--warm:#e06825;--warm-dark:#f07e3d;--good:#3fa46d;--bad:#e0604f;
+  --modal-bg:#1c1e1a;--heat-0:#262924;--bulk-bg:#2b211a;--bulk-line:#593924;--choice-sel:#2c221b;--status-bg:#20231e;
+}
+}

@@ -1,4 +1,6 @@
 -- FolderNote SQLite schema (Section 7 of Product & Technical Design Document)
+-- Migration 1: baseline schema shipped with FolderNote 1.0. Every statement is
+-- idempotent so it can be applied to an existing 1.0 database without data loss.
 
 CREATE TABLE IF NOT EXISTS folder (
   id INTEGER PRIMARY KEY,

@@ -1,6 +1,9 @@
 //! Core domain models, templates, checklists, query parser, exclusion rules,
 //! sidecar `.foldernote.md` codec, and privacy-gate helpers.
 
+pub mod markdown;
+pub mod path_safety;
+
 use serde::{Deserialize, Serialize};
 use std::path::Path;
 use thiserror::Error;
@@ -14,6 +17,13 @@ pub enum CoreError {
     InvalidQuery(String),
     #[error("invalid sidecar format: {0}")]
     InvalidSidecar(String),
+    #[error("unsafe path: {0}")]
+    UnsafePath(String),
+}
+
+/// Content fingerprint used for duplicate detection and incremental indexing.
+pub fn content_hash(content: &str) -> String {
+    blake3::hash(content.as_bytes()).to_hex().to_string()
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
@@ -237,10 +247,16 @@ pub const DEFAULT_EXCLUDED_NAMES: &[&str] = &[
 pub fn is_excluded_path(path: &Path, extra_patterns: &[String]) -> bool {
     for component in path.components() {
         let name = component.as_os_str().to_string_lossy();
-        if DEFAULT_EXCLUDED_NAMES.iter().any(|ex| ex.eq_ignore_ascii_case(&name)) {
+        if DEFAULT_EXCLUDED_NAMES
+            .iter()
+            .any(|ex| ex.eq_ignore_ascii_case(&name))
+        {
             return true;
         }
-        if extra_patterns.iter().any(|ex| ex.eq_ignore_ascii_case(&name)) {
+        if extra_patterns
+            .iter()
+            .any(|ex| ex.eq_ignore_ascii_case(&name))
+        {
             return true;
         }
     }
@@ -455,7 +471,12 @@ pub fn parse_version_family(name: &str, is_dir: bool) -> Option<VersionParse> {
         }
     }
 
-    if actual_base.chars().filter(|c| c.is_ascii_alphanumeric()).count() < 2 {
+    if actual_base
+        .chars()
+        .filter(|c| c.is_ascii_alphanumeric())
+        .count()
+        < 2
+    {
         return None;
     }
 
@@ -473,7 +494,10 @@ pub fn parse_version_family(name: &str, is_dir: bool) -> Option<VersionParse> {
         parse_dotted_nums(clean)?
     } else if let Some(num_part) = tl.strip_prefix('r') {
         // r1, r2, r12
-        if num_part.is_empty() || num_part.len() > 3 || !num_part.bytes().all(|b| b.is_ascii_digit()) {
+        if num_part.is_empty()
+            || num_part.len() > 3
+            || !num_part.bytes().all(|b| b.is_ascii_digit())
+        {
             return None;
         }
         vec![num_part.parse::<u32>().ok()?]
@@ -519,7 +543,10 @@ pub fn scan_version_family(target_path: &Path) -> Option<VersionFamily> {
     let target_parse = parse_version_family(target_name, target_path.is_dir())?;
     let parent = target_path.parent()?;
     let read_dir = std::fs::read_dir(parent).ok()?;
-    let target_norm = target_path.to_string_lossy().trim_end_matches('/').to_string();
+    let target_norm = target_path
+        .to_string_lossy()
+        .trim_end_matches('/')
+        .to_string();
 
     let mut members: Vec<VersionFamilyMember> = Vec::new();
     for entry in read_dir.flatten().take(600) {
@@ -724,7 +751,8 @@ mod tests {
 
     #[test]
     fn parses_advanced_filters() {
-        let q = parse_search_query("invoice tag:client status:active path:Documents before:2026-06-01");
+        let q =
+            parse_search_query("invoice tag:client status:active path:Documents before:2026-06-01");
         assert_eq!(q.text, "invoice");
         assert_eq!(q.tags, vec!["client"]);
         assert_eq!(q.status.as_deref(), Some("active"));

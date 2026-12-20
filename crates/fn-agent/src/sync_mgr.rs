@@ -13,7 +13,10 @@
 
 use fn_core::{BackupSnapshot, NoteRecord, SyncStatusInfo};
 use fn_store::{ExportEntry, Store};
-use fn_sync::{decrypt_bytes, decrypt_change, encrypt_bytes, write_change_file, ChangeRecord, EncryptedEnvelope};
+use fn_sync::{
+    ChangeRecord, EncryptedEnvelope, decrypt_bytes, decrypt_change, encrypt_bytes,
+    write_change_file,
+};
 use serde::{Deserialize, Serialize};
 use std::collections::HashSet;
 use std::fs;
@@ -116,7 +119,9 @@ pub fn user_icloud_drive_root() -> Option<PathBuf> {
 pub fn user_icloud_foldernote_dir() -> PathBuf {
     user_icloud_drive_root()
         .map(|r| r.join("FolderNote"))
-        .unwrap_or_else(|| PathBuf::from("~/Library/Mobile Documents/com~apple~CloudDocs/FolderNote"))
+        .unwrap_or_else(|| {
+            PathBuf::from("~/Library/Mobile Documents/com~apple~CloudDocs/FolderNote")
+        })
 }
 
 pub fn icloud_drive_available() -> bool {
@@ -256,7 +261,11 @@ fn collect_local_snapshots(local_backup_dir: &Path) -> Vec<BackupSnapshot> {
             });
         }
     }
-    out.sort_by(|a, b| b.modified_at.cmp(&a.modified_at).then_with(|| b.name.cmp(&a.name)));
+    out.sort_by(|a, b| {
+        b.modified_at
+            .cmp(&a.modified_at)
+            .then_with(|| b.name.cmp(&a.name))
+    });
     out
 }
 
@@ -385,7 +394,11 @@ fn collect_remote_snapshots(
         }
     };
 
-    out.sort_by(|a, b| b.modified_at.cmp(&a.modified_at).then_with(|| b.name.cmp(&a.name)));
+    out.sort_by(|a, b| {
+        b.modified_at
+            .cmp(&a.modified_at)
+            .then_with(|| b.name.cmp(&a.name))
+    });
     (out, readable, writable, tcc_restricted, err_msg)
 }
 
@@ -432,7 +445,11 @@ pub fn build_status(
 
     let mut all_snaps = remote_snaps;
     all_snaps.extend(local_snaps);
-    all_snaps.sort_by(|a, b| b.modified_at.cmp(&a.modified_at).then_with(|| b.name.cmp(&a.name)));
+    all_snaps.sort_by(|a, b| {
+        b.modified_at
+            .cmp(&a.modified_at)
+            .then_with(|| b.name.cmp(&a.name))
+    });
 
     let last_error = cfg.last_error.clone().or(probe_err);
 
@@ -472,7 +489,9 @@ fn record_manifest_snapshot(
     let mut manifest = load_merged_manifest(sync_dir, local_backup_dir);
     manifest.version = 1;
     manifest.updated_at = now_unix();
-    manifest.snapshots.retain(|s| s.relative_path != relative_path);
+    manifest
+        .snapshots
+        .retain(|s| s.relative_path != relative_path);
     manifest.snapshots.insert(
         0,
         ManifestEntry {
@@ -523,7 +542,12 @@ pub fn perform_backup(
 
     let Some(sync_dir) = effective_sync_dir(cfg) else {
         let count = collect_local_snapshots(local_backup_dir).len();
-        return Ok((local_db.to_string_lossy().to_string(), count, total_notes, local_size));
+        return Ok((
+            local_db.to_string_lossy().to_string(),
+            count,
+            total_notes,
+            local_size,
+        ));
     };
 
     let remote_backups = sync_dir.join("backups");
@@ -534,7 +558,9 @@ pub fn perform_backup(
         )
     })?;
 
-    let (dest_path, rel_path, file_name, is_enc) = if let Some(pw) = passphrase.filter(|s| !s.is_empty()) {
+    let (dest_path, rel_path, file_name, is_enc) = if let Some(pw) =
+        passphrase.filter(|s| !s.is_empty())
+    {
         let json = store
             .export_all("json", include_private)
             .map_err(|e| e.to_string())?;
@@ -549,9 +575,12 @@ pub fn perform_backup(
         let name = format!("foldernote-{stamp}.db");
         let remote_db = remote_backups.join(&name);
         let _ = fs::remove_file(&remote_db);
-        store
-            .backup_to(&remote_db)
-            .map_err(|e| format!("Failed writing iCloud SQLite backup to {}: {e}", remote_db.display()))?;
+        store.backup_to(&remote_db).map_err(|e| {
+            format!(
+                "Failed writing iCloud SQLite backup to {}: {e}",
+                remote_db.display()
+            )
+        })?;
         if let Ok(json) = store.export_all("json", false) {
             let _ = fs::write(sync_dir.join("latest.json"), json);
         }
@@ -559,9 +588,12 @@ pub fn perform_backup(
     };
 
     // Explicitly verify the written file actually exists on disk and is non-empty!
-    let verified_size = fs::metadata(&dest_path)
-        .map(|m| m.len())
-        .map_err(|e| format!("Backup write could not be verified at {}: {e}", dest_path.display()))?;
+    let verified_size = fs::metadata(&dest_path).map(|m| m.len()).map_err(|e| {
+        format!(
+            "Backup write could not be verified at {}: {e}",
+            dest_path.display()
+        )
+    })?;
     if verified_size == 0 {
         return Err(format!("Backup file at {} is empty.", dest_path.display()));
     }
@@ -704,7 +736,9 @@ pub fn pull_changes(
             .map_err(|e| e.to_string())?;
         let mut note = rec.note;
         note.folder_uid = uid;
-        store.save_note(&note, &rec.tags).map_err(|e| e.to_string())?;
+        store
+            .save_note(&note, &rec.tags)
+            .map_err(|e| e.to_string())?;
         applied += 1;
     }
     Ok(applied)
@@ -739,7 +773,9 @@ fn merge_entries(store: &mut Store, entries: Vec<ExportEntry>) -> Result<usize, 
             created_at: e.updated_at,
             updated_at: e.updated_at,
         };
-        store.save_note(&note, &e.tags).map_err(|er| er.to_string())?;
+        store
+            .save_note(&note, &e.tags)
+            .map_err(|er| er.to_string())?;
         restored += 1;
     }
     Ok(restored)
@@ -757,14 +793,15 @@ pub fn restore_from_path(
         .unwrap_or_default()
         .to_ascii_lowercase();
     if name.ends_with(".fnbackup.enc") || name.ends_with(".enc") {
-        let pw = passphrase
-            .filter(|s| !s.is_empty())
-            .ok_or_else(|| "Enter your encryption passphrase to restore this encrypted backup.".to_string())?;
+        let pw = passphrase.filter(|s| !s.is_empty()).ok_or_else(|| {
+            "Enter your encryption passphrase to restore this encrypted backup.".to_string()
+        })?;
         let raw = fs::read(path).map_err(|e| e.to_string())?;
         let env: EncryptedEnvelope = serde_json::from_slice(&raw).map_err(|e| e.to_string())?;
         let plain = decrypt_bytes(&env, pw)
             .map_err(|_| "Decryption failed — check your passphrase.".to_string())?;
-        let entries: Vec<ExportEntry> = serde_json::from_slice(&plain).map_err(|e| e.to_string())?;
+        let entries: Vec<ExportEntry> =
+            serde_json::from_slice(&plain).map_err(|e| e.to_string())?;
         let count = merge_entries(store, entries)?;
         return Ok((count, path.to_string_lossy().to_string()));
     }
@@ -811,7 +848,10 @@ mod tests {
     use super::*;
 
     fn temp_dir(label: &str) -> PathBuf {
-        let p = std::env::temp_dir().join(format!("foldernote_sync_test_{label}_{}", std::process::id()));
+        let p = std::env::temp_dir().join(format!(
+            "foldernote_sync_test_{label}_{}",
+            std::process::id()
+        ));
         let _ = fs::remove_dir_all(&p);
         fs::create_dir_all(&p).unwrap();
         p
@@ -870,14 +910,20 @@ mod tests {
         store.save_note(&newer, &["work".into()]).unwrap();
         let (restored, _) = restore_latest(&mut store, &local_backups, &cfg, None).unwrap();
         assert_eq!(restored, 0);
-        let (cur, _, _) = store.get_note_by_path("/tmp/proj-a", true).unwrap().unwrap();
+        let (cur, _, _) = store
+            .get_note_by_path("/tmp/proj-a", true)
+            .unwrap()
+            .unwrap();
         assert_eq!(cur.summary, "newer local summary");
 
         // Fresh DB should restore the note from the cloud snapshot.
         let mut fresh = Store::open(&root.join("fresh.db")).unwrap();
         let (restored2, _) = restore_from_path(&mut fresh, Path::new(&path), None).unwrap();
         assert_eq!(restored2, 1);
-        let (got, _, _) = fresh.get_note_by_path("/tmp/proj-a", true).unwrap().unwrap();
+        let (got, _, _) = fresh
+            .get_note_by_path("/tmp/proj-a", true)
+            .unwrap()
+            .unwrap();
         assert_eq!(got.title, "Project A");
 
         let _ = fs::remove_dir_all(&root);
@@ -891,7 +937,9 @@ mod tests {
         let pw = "correct-horse-battery-staple";
 
         let mut store1 = Store::open(&root.join("m1.db")).unwrap();
-        let uid = store1.upsert_folder("/tmp/secret-proj", "v1", None, 300).unwrap();
+        let uid = store1
+            .upsert_folder("/tmp/secret-proj", "v1", None, 300)
+            .unwrap();
         let note = NoteRecord {
             folder_uid: uid,
             title: "Secret".into(),
@@ -914,19 +962,30 @@ mod tests {
             encrypted: true,
             ..Default::default()
         };
-        let (enc_path, _, _, _) = perform_backup(&store1, &local_backups, &cfg, Some(pw), true).unwrap();
+        let (enc_path, _, _, _) =
+            perform_backup(&store1, &local_backups, &cfg, Some(pw), true).unwrap();
         assert!(enc_path.ends_with(".fnbackup.enc"));
 
         // Push per-note .fnsync change file.
-        let cf = push_change(&local_backups, &cfg, Some(pw), "/tmp/secret-proj", &note, &["vip".into()])
-            .unwrap();
+        let cf = push_change(
+            &local_backups,
+            &cfg,
+            Some(pw),
+            "/tmp/secret-proj",
+            &note,
+            &["vip".into()],
+        )
+        .unwrap();
         assert!(cf.is_some());
 
         // Second Mac pulls change file cleanly.
         let mut store2 = Store::open(&root.join("m2.db")).unwrap();
         let pulled = pull_changes(&mut store2, &root.join("m2_local"), &cfg, Some(pw)).unwrap();
         assert_eq!(pulled, 1);
-        let (got, tags, _) = store2.get_note_by_path("/tmp/secret-proj", true).unwrap().unwrap();
+        let (got, tags, _) = store2
+            .get_note_by_path("/tmp/secret-proj", true)
+            .unwrap()
+            .unwrap();
         assert_eq!(got.summary, "Encrypted summary");
         assert_eq!(tags, vec!["vip"]);
 

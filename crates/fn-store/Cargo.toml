@@ -2,6 +2,13 @@
 name = "fn-store"
 version.workspace = true
 edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+description = "FolderNote SQLite storage, FTS5 search, versions, diffs, backups and exports"
+
+[lints]
+workspace = true
 
 [dependencies]
 fn-core.workspace = true
@@ -11,7 +18,20 @@ serde_json.workspace = true
 similar.workspace = true
 thiserror.workspace = true
 uuid.workspace = true
+blake3.workspace = true
+tempfile.workspace = true
+tracing.workspace = true
+zeroize.workspace = true
+
+[target.'cfg(windows)'.dependencies]
+windows = { workspace = true, features = [
+    "Win32_Foundation",
+    "Win32_Security",
+    "Win32_Security_Credentials",
+] }
 
 [features]
 default = []
+# Opt-in SQLCipher build for encrypted-at-rest databases. Disabled by default so
+# the shipped binary keeps the bundled public SQLite build.
 sqlcipher = ["rusqlite/bundled-sqlcipher-vendored-openssl"]

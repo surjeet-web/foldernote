@@ -9,6 +9,8 @@ fn-ui/src-tauri/gen/schemas/
 
 # Build artifacts
 /dist/
+/build/
+/release/
 *.dmg
 *.msi
 *.exe
