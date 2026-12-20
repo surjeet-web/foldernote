@@ -104,6 +104,7 @@ degrades gracefully when a feature is missing.
 - [`reports/dependencies.md`](reports/dependencies.md) — dependency upgrade table and compatibility restrictions
 - [`reports/security-audit.md`](reports/security-audit.md) — audit results and controls
 - [`reports/benchmarks.md`](reports/benchmarks.md) — measured 1.0 vs 1.1 benchmarks
+- [`reports/resource-usage.md`](reports/resource-usage.md) — measured RAM/CPU profile (idle, 10k notes, search burst)
 - [`reports/sbom.cdx.json`](reports/sbom.cdx.json) — CycloneDX 1.5 SBOM (198 crates)
 - [`reports/compatibility-matrix.md`](reports/compatibility-matrix.md) — platform/build/WebView matrix
 - [`reports/limitations.md`](reports/limitations.md) — what is not yet verified or implemented

@@ -1,0 +1,113 @@
+[
+  {
+    "label": "agent_idle_empty_db_60s",
+    "duration_s": 60.2,
+    "processes": [
+      {
+        "pid": 11091,
+        "name": "fn-agent",
+        "rss_start_mb": 14.3,
+        "rss_avg_mb": 14.6,
+        "rss_peak_mb": 14.8,
+        "rss_end_mb": 14.8,
+        "cpu_avg_pct": 0.9,
+        "samples": 14
+      }
+    ],
+    "all_rss_peak_mb": 14.8,
+    "all_rss_end_mb": 14.8,
+    "all_cpu_avg_pct": 0.9
+  },
+  {
+    "label": "agent_idle_10k_notes_60s",
+    "duration_s": 60.2,
+    "processes": [
+      {
+        "pid": 11129,
+        "name": "fn-agent",
+        "rss_start_mb": 16.4,
+        "rss_avg_mb": 37.0,
+        "rss_peak_mb": 38.7,
+        "rss_end_mb": 38.7,
+        "cpu_avg_pct": 1.08,
+        "samples": 14
+      }
+    ],
+    "all_rss_peak_mb": 38.7,
+    "all_rss_end_mb": 38.7,
+    "all_cpu_avg_pct": 1.08
+  },
+  {
+    "label": "agent_search_burst_30_cli_queries_10k",
+    "duration_s": 2.55,
+    "queries": 30,
+    "latency_ms_avg": 84.9,
+    "latency_ms_p50": 84.7,
+    "latency_ms_p95": 102.0,
+    "agent_cpu_avg_pct": 90.72,
+    "agent_rss_peak_mb": 41.4
+  },
+  {
+    "label": "ui_plus_agent_10k_notes_idle_60s_after_10s_settle",
+    "duration_s": 60.2,
+    "processes": [
+      {
+        "pid": 11453,
+        "name": "FolderNote",
+        "rss_start_mb": 86.2,
+        "rss_avg_mb": 86.3,
+        "rss_peak_mb": 86.5,
+        "rss_end_mb": 86.5,
+        "cpu_avg_pct": 1.01,
+        "samples": 13
+      },
+      {
+        "pid": 11451,
+        "name": "fn-agent",
+        "rss_start_mb": 41.4,
+        "rss_avg_mb": 48.1,
+        "rss_peak_mb": 63.8,
+        "rss_end_mb": 63.7,
+        "cpu_avg_pct": 1.95,
+        "samples": 13
+      },
+      {
+        "pid": 11459,
+        "name": "com.apple.WebKit.WebContent",
+        "rss_start_mb": 48.8,
+        "rss_avg_mb": 49.2,
+        "rss_peak_mb": 49.6,
+        "rss_end_mb": 49.6,
+        "cpu_avg_pct": 0.57,
+        "samples": 13
+      },
+      {
+        "pid": 11460,
+        "name": "com.apple.WebKit.Networking",
+        "rss_start_mb": 8.9,
+        "rss_avg_mb": 8.9,
+        "rss_peak_mb": 8.9,
+        "rss_end_mb": 8.9,
+        "cpu_avg_pct": 0.0,
+        "samples": 13
+      },
+      {
+        "pid": 11461,
+        "name": "com.apple.WebKit.GPU",
+        "rss_start_mb": 32.3,
+        "rss_avg_mb": 32.4,
+        "rss_peak_mb": 32.4,
+        "rss_end_mb": 32.4,
+        "cpu_avg_pct": 0.1,
+        "samples": 13
+      }
+    ],
+    "all_rss_peak_mb": 241.2,
+    "all_rss_end_mb": 241.1,
+    "all_cpu_avg_pct": 3.63
+  },
+  {
+    "label": "cleanup_check",
+    "leftover_webkit_pids": []
+  }
+]
