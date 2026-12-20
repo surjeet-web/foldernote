@@ -1,0 +1,16 @@
+[package]
+name = "fn-agent"
+version.workspace = true
+edition.workspace = true
+
+[dependencies]
+fn-ai.workspace = true
+fn-core.workspace = true
+fn-hover.workspace = true
+fn-ipc.workspace = true
+fn-license.workspace = true
+fn-store.workspace = true
+fn-sync.workspace = true
+fn-watch.workspace = true
+serde.workspace = true
+serde_json.workspace = true

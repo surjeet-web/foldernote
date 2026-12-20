@@ -1,0 +1,37 @@
+# Rust
+/target/
+**/target/
+*.rlib
+*.rmeta
+
+# Tauri generated
+fn-ui/src-tauri/gen/schemas/
+
+# Build artifacts
+/dist/
+*.dmg
+*.msi
+*.exe
+*.pkg
+*.zip
+*.tar.gz
+!fn-ui/src-tauri/icons/*.png
+!fn-ui/src-tauri/icons/*.ico
+!fn-ui/src-tauri/icons/*.icns
+
+# Scratch / unrelated local material
+/saas-promo/
+/reel-recreation/
+/mint_output/
+/dmg-background.png
+/.foldernote.md
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Local env / secrets
+.env
+*.pem
+*.key
+*.p12

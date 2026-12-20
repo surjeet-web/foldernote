@@ -1,0 +1,22 @@
+name: FolderNoteFinderSync
+options:
+  bundleIdPrefix: com.foldernote.app
+  deploymentTarget:
+    macOS: "13.0"
+targets:
+  FinderSyncExt:
+    type: app-extension
+    platform: macOS
+    sources:
+      - path: FinderSync.swift
+    settings:
+      PRODUCT_BUNDLE_IDENTIFIER: com.foldernote.app.FinderSyncExt
+      PRODUCT_MODULE_NAME: FinderSyncExt
+      CODE_SIGN_ENTITLEMENTS: FinderSyncExt.entitlements
+      INFOPLIST_FILE: Info.plist
+      SKIP_INSTALL: YES
+    dependencies:
+      - framework: FinderSync.framework
+        embed: false
+      - framework: Cocoa.framework
+        embed: false

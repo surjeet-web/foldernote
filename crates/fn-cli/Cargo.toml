@@ -1,0 +1,13 @@
+[package]
+name = "fn-cli"
+version.workspace = true
+edition.workspace = true
+
+[[bin]]
+name = "fnote"
+path = "src/main.rs"
+
+[dependencies]
+clap.workspace = true
+fn-ipc.workspace = true
+serde_json.workspace = true

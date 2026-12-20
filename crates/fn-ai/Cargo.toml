@@ -1,0 +1,8 @@
+[package]
+name = "fn-ai"
+version.workspace = true
+edition.workspace = true
+
+[dependencies]
+fn-core.workspace = true
+walkdir.workspace = true

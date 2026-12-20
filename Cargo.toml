@@ -1,0 +1,55 @@
+[workspace]
+resolver = "2"
+members = [
+    "crates/fn-core",
+    "crates/fn-ipc",
+    "crates/fn-store",
+    "crates/fn-watch",
+    "crates/fn-hover",
+    "crates/fn-license",
+    "crates/fn-sync",
+    "crates/fn-ai",
+    "crates/fn-agent",
+    "crates/fn-cli",
+    "crates/fn-shell-win",
+]
+
+[workspace.package]
+version = "1.0.0"
+edition = "2021"
+license = "MIT"
+rust-version = "1.78"
+
+[workspace.dependencies]
+serde = { version = "1.0", features = ["derive"] }
+serde_json = "1.0"
+thiserror = "1.0"
+uuid = { version = "1.10", features = ["v4", "serde"] }
+rusqlite = { version = "0.31", features = ["bundled", "modern_sqlite"] }
+similar = "2.5"
+walkdir = "2.5"
+ignore = "0.4"
+notify = "6.1"
+comrak = "0.24"
+clap = { version = "4.5", features = ["derive"] }
+chacha20poly1305 = "0.10"
+argon2 = "0.5"
+ed25519-dalek = { version = "2.1", features = ["rand_core"] }
+sha2 = "0.10"
+base32 = "0.5"
+rand = "0.8"
+fn-core = { path = "crates/fn-core" }
+fn-ipc = { path = "crates/fn-ipc" }
+fn-store = { path = "crates/fn-store" }
+fn-watch = { path = "crates/fn-watch" }
+fn-hover = { path = "crates/fn-hover" }
+fn-license = { path = "crates/fn-license" }
+fn-sync = { path = "crates/fn-sync" }
+fn-ai = { path = "crates/fn-ai" }
+
+[profile.release]
+opt-level = 3
+lto = true
+codegen-units = 1
+strip = true
+panic = "abort"

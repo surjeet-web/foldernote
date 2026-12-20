@@ -1,0 +1,9 @@
+[package]
+name = "fn-watch"
+version.workspace = true
+edition.workspace = true
+
+[dependencies]
+fn-core.workspace = true
+walkdir.workspace = true
+thiserror.workspace = true
